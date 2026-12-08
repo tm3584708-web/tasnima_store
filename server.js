@@ -536,7 +536,11 @@ function mailConfig() {
   const to = noticeRecipients();
   if (!host || !port || !from || !to.length) return null;
   const secure = String(e.SMTP_SECURE || '').toLowerCase() === 'true' || port === 465;
-  return { host, port, user, pass, from, to, secure };
+  const fromName = String(e.SMTP_FROM_NAME || '').trim() || 'تسنيما';
+  const siteUrl = String(e.SITE_URL || e.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  const replyRaw = String(e.REPLY_TO || '').trim() || String((db.settings && db.settings.email) || '').trim();
+  const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(replyRaw) ? replyRaw : '';
+  return { host, port, user, pass, from, to, secure, fromName, replyTo, siteUrl };
 }
 
 function smtpReader(sock) {
@@ -587,22 +591,43 @@ function smtpUpgrade(sock, host) {
   });
 }
 
-function buildMail(from, to, subject, text) {
+/* رسالة multipart/alternative: نص عادي + HTML، باسم مرسل عربي وReply-To وMessage-ID وDate سليمين */
+function buildMail(opts) {
   const b64 = (v) => Buffer.from(String(v), 'utf8').toString('base64');
-  const body = b64(text).replace(/(.{76})/g, '$1\r\n');
-  const domain = (from.split('@')[1] || 'tasnima.local').replace(/[^a-zA-Z0-9.-]/g, '') || 'tasnima.local';
-  return [
-    'From: ' + from,
-    'To: ' + to,
-    'Subject: =?UTF-8?B?' + b64(subject) + '?=',
+  const wrap = (v) => b64(v).replace(/(.{76})/g, '$1\r\n');
+  const encName = (v) => '=?UTF-8?B?' + b64(v) + '?=';
+  const addr = String(opts.from || '');
+  const domain = (addr.split('@')[1] || 'tasnima.local').replace(/[^a-zA-Z0-9.-]/g, '') || 'tasnima.local';
+  const boundary = '----=_Tasnima_' + crypto.randomBytes(8).toString('hex');
+  const headers = [
+    'From: ' + encName(opts.fromName || 'تسنيما') + ' <' + addr + '>',
+    'To: ' + opts.to,
+  ];
+  if (opts.replyTo) headers.push('Reply-To: ' + opts.replyTo);
+  headers.push(
+    'Subject: ' + encName(opts.subject),
     'Date: ' + new Date().toUTCString(),
-    'Message-ID: <' + crypto.randomBytes(10).toString('hex') + '@' + domain + '>',
+    'Message-ID: <' + crypto.randomBytes(12).toString('hex') + '@' + domain + '>',
     'MIME-Version: 1.0',
+    'Content-Type: multipart/alternative; boundary="' + boundary + '"',
+    'Content-Language: ar',
+    'X-Mailer: Tasnima Store'
+  );
+  const body = [
+    '--' + boundary,
     'Content-Type: text/plain; charset=utf-8',
     'Content-Transfer-Encoding: base64',
     '',
-    body,
+    wrap(opts.text),
+    '--' + boundary,
+    'Content-Type: text/html; charset=utf-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap(opts.html),
+    '--' + boundary + '--',
+    '',
   ].join('\r\n');
+  return headers.join('\r\n') + '\r\n\r\n' + body;
 }
 
 async function smtpSendMail(cfg, message) {
@@ -658,6 +683,42 @@ async function smtpSendMail(cfg, message) {
   }
 }
 
+function orderMailHtml(order, siteUrl) {
+  const e = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (n) => (n == null ? 'يتأكد' : String(Math.round(n)) + ' ج.م');
+  const row = (k, v) => (v ? '<tr><td style="padding:5px 0;color:#6B594C;font-size:14px;width:34%">' + e(k) + '</td><td style="padding:5px 0;color:#4D3E35;font-size:14px;font-weight:bold">' + e(v) + '</td></tr>' : '');
+  const items = (order.items || []).map((it) => '<tr>' +
+    '<td style="padding:7px 0;border-bottom:1px solid #F0E4D6;color:#4D3E35;font-size:14px">' + e(it.name) + ' × ' + e(it.qty) + '</td>' +
+    '<td style="padding:7px 0;border-bottom:1px solid #F0E4D6;color:#4D3E35;font-size:14px;text-align:left">' + (it.price == null ? 'السعر يتأكد' : money(it.price * it.qty)) + '</td>' +
+    '</tr>').join('');
+  const totalRow = (k, v, strong) => '<tr><td style="padding:6px 0;color:' + (strong ? '#4D3E35' : '#6B594C') + ';font-size:' + (strong ? '16px' : '14px') + ';font-weight:' + (strong ? 'bold' : 'normal') + '">' + e(k) + '</td>' +
+    '<td style="padding:6px 0;text-align:left;color:' + (strong ? '#A15B42' : '#4D3E35') + ';font-size:' + (strong ? '16px' : '14px') + ';font-weight:bold">' + e(v) + '</td></tr>';
+  const fee = order.shippingFee ? money(order.shippingFee) + (order.shippingZone && order.shippingZone.eta ? ' (' + order.shippingZone.eta + ')' : '') : 'بدون';
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>طلب جديد ' + e(order.number) + '</title></head>' +
+    '<body style="margin:0;padding:0;background:#FAF5EC">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF5EC;padding:22px 10px"><tr><td align="center">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFDFA;border:1px solid #EBCFBE;border-radius:18px;overflow:hidden;font-family:Tahoma,Arial,sans-serif">' +
+    '<tr><td style="background:#B96F54;padding:16px 20px;color:#ffffff;font-size:17px;font-weight:bold">تسنيما · طلب جديد</td></tr>' +
+    '<tr><td style="padding:18px 20px 6px">' +
+    '<p style="margin:0 0 12px;color:#4D3E35;font-size:15px">وصل طلب جديد رقم <b style="color:#A15B42">' + e(order.number) + '</b></p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    row('الاسم', order.name) + row('الموبايل', order.phone) + row('المنطقة', order.governorate) +
+    row('العنوان', order.address) + row('طريقة الدفع', order.paymentMethod === 'transfer' ? 'تحويل مسبق' : 'دفع عند الاستلام') +
+    row('ملاحظات', order.notes) +
+    '</table>' +
+    '<h3 style="margin:18px 0 6px;color:#4D3E35;font-size:15px">المنتجات</h3>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + items + '</table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">' +
+    (order.discountAmount ? totalRow('الخصم', '- ' + money(order.discountAmount)) : '') +
+    totalRow('الشحن', fee) + totalRow('الإجمالي', money(order.total), true) +
+    '</table>' +
+    (siteUrl ? '<p style="margin:18px 0 4px"><a href="' + e(siteUrl) + '/admin.html" style="display:inline-block;background:#6D795D;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:100px;font-size:14px;font-weight:bold">افتحي الطلب في لوحة التحكم</a></p>' : '') +
+    '</td></tr>' +
+    '<tr><td style="padding:12px 20px;background:#F6EBDD;color:#6B594C;font-size:12px">رسالة تلقائية من موقع تسنيما.</td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+
 async function notifyNewOrder(order) {
   const cfg = mailConfig();
   if (!cfg) return; // مفيش إعدادات بريد: الإشعار مقفول
@@ -681,9 +742,17 @@ async function notifyNewOrder(order) {
   lines.push('الإجمالي: ' + money(order.total));
   lines.push('الدفع: ' + (order.paymentMethod === 'transfer' ? 'تحويل مسبق' : 'دفع عند الاستلام'));
   if (order.notes) lines.push('ملاحظات: ' + order.notes);
-  lines.push('', 'افتحي الطلب من لوحة التحكم: /admin.html');
+  lines.push('', cfg.siteUrl ? 'افتحي الطلب من لوحة التحكم: ' + cfg.siteUrl + '/admin.html' : 'افتحي الطلب من لوحة التحكم: /admin.html');
   const subject = 'طلب جديد ' + order.number + ' — تسنيما';
-  await smtpSendMail(cfg, buildMail(cfg.from, cfg.to.join(', '), subject, lines.join('\n')));
+  await smtpSendMail(cfg, buildMail({
+    from: cfg.from,
+    fromName: cfg.fromName,
+    to: cfg.to.join(', '),
+    replyTo: cfg.replyTo,
+    subject: subject,
+    text: lines.join('\n'),
+    html: orderMailHtml(order, cfg.siteUrl),
+  }));
 }
 
 /* ------------------------------------------------------------ إشعارات الويب (Web Push) */
