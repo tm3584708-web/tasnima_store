@@ -164,6 +164,7 @@ function routePerm(p) {
   if (p.startsWith('/admin/order/') || p.startsWith('/admin/download-link/')) return 'orders';
   if (p === '/admin/content') return 'content';
   if (p === '/admin/settings') return 'settings';
+  if (p.startsWith('/admin/push')) return 'settings';
   if (p === '/admin/backup' || p === '/admin/restore') return 'backup';
   return 'owner';
 }
@@ -516,6 +517,15 @@ function serveStatic(req, res, urlPath) {
 
 /* ------------------------------------------------------------ إشعار الطلبات بالإيميل */
 /* كل إعدادات البريد من متغيرات البيئة. لو أي واحدة ناقصة، الميزة بتتقفل بهدوء. */
+/* عناوين إشعارات الطلبات: من الإعدادات الأول، وبعدها من متغيرات البيئة. ممكن أكتر من عنوان بفاصلة. */
+function noticeRecipients() {
+  const fromSettings = String((db.settings && db.settings.orderNoticeTo) || '');
+  const raw = fromSettings || String(process.env.ORDER_NOTICE_TO || '');
+  const list = raw.split(/[,;\s]+/).map((x) => x.trim())
+    .filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x));
+  return Array.from(new Set(list)).slice(0, 5);
+}
+
 function mailConfig() {
   const e = process.env;
   const host = String(e.SMTP_HOST || '').trim();
@@ -523,8 +533,8 @@ function mailConfig() {
   const user = String(e.SMTP_USER || '').trim();
   const pass = String(e.SMTP_PASS || '');
   const from = String(e.SMTP_FROM || e.ORDER_NOTICE_FROM || user || '').trim();
-  const to = String(e.ORDER_NOTICE_TO || '').trim();
-  if (!host || !port || !from || !to) return null;
+  const to = noticeRecipients();
+  if (!host || !port || !from || !to.length) return null;
   const secure = String(e.SMTP_SECURE || '').toLowerCase() === 'true' || port === 465;
   return { host, port, user, pass, from, to, secure };
 }
@@ -631,8 +641,10 @@ async function smtpSendMail(cfg, message) {
     }
     sock.write('MAIL FROM:<' + cfg.from + '>\r\n');
     need(await read(), [250], 'MAIL FROM');
-    sock.write('RCPT TO:<' + cfg.to + '>\r\n');
-    need(await read(), [250, 251], 'RCPT TO');
+    for (const rcpt of cfg.to) {
+      sock.write('RCPT TO:<' + rcpt + '>\r\n');
+      need(await read(), [250, 251], 'RCPT TO');
+    }
     sock.write('DATA\r\n');
     need(await read(), [354], 'DATA');
     sock.write(message.replace(/\r\n\./g, '\r\n..') + '\r\n.\r\n');
@@ -671,7 +683,121 @@ async function notifyNewOrder(order) {
   if (order.notes) lines.push('ملاحظات: ' + order.notes);
   lines.push('', 'افتحي الطلب من لوحة التحكم: /admin.html');
   const subject = 'طلب جديد ' + order.number + ' — تسنيما';
-  await smtpSendMail(cfg, buildMail(cfg.from, cfg.to, subject, lines.join('\n')));
+  await smtpSendMail(cfg, buildMail(cfg.from, cfg.to.join(', '), subject, lines.join('\n')));
+}
+
+/* ------------------------------------------------------------ إشعارات الويب (Web Push) */
+/* مفاتيح VAPID بتيجي من متغيرات البيئة بس. لو مش موجودة، الإشعارات مقفولة بهدوء. */
+function vapidConfig() {
+  const e = process.env;
+  const pub = String(e.VAPID_PUBLIC_KEY || '').trim();
+  const priv = String(e.VAPID_PRIVATE_KEY || '').trim();
+  if (!pub || !priv) return null;
+  const subject = String(e.VAPID_SUBJECT || '').trim() || 'mailto:orders@tasnima.local';
+  return { pub, priv, subject };
+}
+
+function pushSubs() {
+  return Array.isArray(db.pushSubs) ? db.pushSubs.filter((x) => x && x.endpoint && x.keys) : [];
+}
+
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/* تشفير الرسالة حسب RFC 8291 (aes128gcm) */
+function pushEncrypt(sub, text) {
+  const uaPublic = Buffer.from(sub.keys.p256dh, 'base64url');
+  const authSecret = Buffer.from(sub.keys.auth, 'base64url');
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const asPublic = ecdh.getPublicKey();
+  const shared = ecdh.computeSecret(uaPublic);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', shared, authSecret,
+    Buffer.concat([Buffer.from('WebPush: info\u0000', 'utf8'), uaPublic, asPublic]), 32));
+  const salt = crypto.randomBytes(16);
+  const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\u0000', 'utf8'), 16));
+  const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\u0000', 'utf8'), 12));
+  const cipher = crypto.createCipheriv('aes-128-gcm', cek, nonce);
+  const enc = Buffer.concat([cipher.update(Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([2])])), cipher.final(), cipher.getAuthTag()]);
+  const rs = Buffer.alloc(4);
+  rs.writeUInt32BE(4096);
+  return Buffer.concat([salt, rs, Buffer.from([asPublic.length]), asPublic, enc]);
+}
+
+/* توقيع VAPID (RFC 8292) */
+function vapidHeaders(endpoint, cfg) {
+  const aud = new URL(endpoint).origin;
+  const head = b64url(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
+  const body = b64url(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: cfg.subject }));
+  const input = head + '.' + body;
+  const raw = Buffer.from(cfg.pub, 'base64url');
+  const key = crypto.createPrivateKey({
+    key: { kty: 'EC', crv: 'P-256', x: b64url(raw.slice(1, 33)), y: b64url(raw.slice(33, 65)), d: cfg.priv },
+    format: 'jwk',
+  });
+  const sig = crypto.sign('sha256', Buffer.from(input, 'utf8'), { key, dsaEncoding: 'ieee-p1363' });
+  return {
+    Authorization: 'vapid t=' + input + '.' + b64url(sig) + ', k=' + cfg.pub,
+    'Crypto-Key': 'p256ecdsa=' + cfg.pub,
+  };
+}
+
+async function pushSend(sub, cfg, payload) {
+  const body = pushEncrypt(sub, JSON.stringify(payload));
+  const headers = Object.assign(vapidHeaders(sub.endpoint, cfg), {
+    'Content-Encoding': 'aes128gcm',
+    'Content-Type': 'application/octet-stream',
+    TTL: '86400',
+    Urgency: 'high',
+  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(sub.endpoint, { method: 'POST', headers, body, signal: ctrl.signal });
+    return r.status;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function pushToAll(payload) {
+  const cfg = vapidConfig();
+  if (!cfg) return 0;
+  const subs = pushSubs();
+  if (!subs.length) return 0;
+  let sent = 0;
+  const gone = [];
+  for (const sub of subs) {
+    try {
+      const status = await pushSend(sub, cfg, payload);
+      if (status === 404 || status === 410) gone.push(sub.endpoint);
+      else if (status >= 200 && status < 300) sent++;
+      else console.error('[push] status ' + status);
+    } catch (e) {
+      console.error('[push] ' + (e && e.message ? e.message : e));
+    }
+  }
+  if (gone.length) {
+    db.pushSubs = pushSubs().filter((x) => gone.indexOf(x.endpoint) < 0);
+    saveDb();
+  }
+  return sent;
+}
+
+async function notifyNewOrderPush(order) {
+  const cfg = vapidConfig();
+  if (!cfg || !pushSubs().length) return;
+  const count = (order.items || []).reduce((n, it) => n + (it.qty || 1), 0);
+  const ar = (v) => String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const countText = count === 1 ? 'منتج واحد' : count === 2 ? 'منتجين' : ar(count) + (count <= 10 ? ' منتجات' : ' منتج');
+  const total = order.total == null ? 'الإجمالي يتأكد' : ar(Math.round(order.total)) + ' ج.م';
+  await pushToAll({
+    title: 'طلب جديد ' + order.number,
+    body: (order.name || 'عميل') + ' — ' + countText + ' — ' + total,
+    url: '/admin.html?order=' + order.id,
+    tag: order.number,
+  });
 }
 
 /* ------------------------------------------------------------ public api */
@@ -776,6 +902,7 @@ function adminSettings() {
     surpriseDate: String(s.surpriseDate || '2026-12-23').slice(0, 10),
     surprisePercent: s.surprisePercent == null ? 25 : s.surprisePercent,
     whatsapp: s.whatsapp || '201508221294',
+    orderNoticeTo: s.orderNoticeTo || String(process.env.ORDER_NOTICE_TO || '').trim(),
     facebook: s.facebook || 'https://www.facebook.com/tasnima.eg/',
   });
 }
@@ -946,6 +1073,7 @@ async function handleApi(req, res, url) {
     // الإشعار بعد رد الطلب، عشان أي بطء في البريد ما يعطلش العميل
     setImmediate(() => {
       notifyNewOrder(order).catch((e) => console.error('[order-mail] ' + (e && e.message ? e.message : e)));
+      notifyNewOrderPush(order).catch((e) => console.error('[order-push] ' + (e && e.message ? e.message : e)));
     });
     return;
   }
@@ -1078,6 +1206,43 @@ async function handleApi(req, res, url) {
         perms: actor.kind === 'owner' ? allPerms() : cleanPerms(actor.perms),
         createdAt: rec ? rec.createdAt : null,
       });
+    }
+    if (p === '/admin/push/status' && method === 'GET') {
+      const cfg = vapidConfig();
+      return sendJson(res, 200, { enabled: !!cfg, publicKey: cfg ? cfg.pub : '', count: pushSubs().length });
+    }
+    if (p === '/admin/push/subscribe' && method === 'POST') {
+      const body = await readJsonBody(req, 16 * 1024);
+      const sub = body && body.subscription;
+      if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return sendJson(res, 400, { error: 'bad_subscription' });
+      if (!/^https:\/\//.test(String(sub.endpoint))) return sendJson(res, 400, { error: 'bad_endpoint' });
+      const list = pushSubs().filter((x) => x.endpoint !== sub.endpoint);
+      list.push({
+        endpoint: String(sub.endpoint).slice(0, 700),
+        keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 100) },
+        addedAt: new Date().toISOString(),
+        ua: String(req.headers['user-agent'] || '').slice(0, 160),
+      });
+      db.pushSubs = list.slice(-20);
+      saveDb();
+      return sendJson(res, 200, { ok: true, count: db.pushSubs.length });
+    }
+    if (p === '/admin/push/unsubscribe' && method === 'POST') {
+      const body = await readJsonBody(req, 8 * 1024);
+      const endpoint = String((body && body.endpoint) || '');
+      db.pushSubs = pushSubs().filter((x) => x.endpoint !== endpoint);
+      saveDb();
+      return sendJson(res, 200, { ok: true, count: db.pushSubs.length });
+    }
+    if (p === '/admin/push/test' && method === 'POST') {
+      if (!vapidConfig()) return sendJson(res, 400, { error: 'push_disabled' });
+      const sent = await pushToAll({
+        title: 'إشعار تجريبي من تسنيما',
+        body: 'لو وصلتك الرسالة دي، يبقى إشعارات الطلبات شغالة على الجهاز ده.',
+        url: '/admin.html',
+        tag: 'test-' + Date.now(),
+      });
+      return sendJson(res, 200, { ok: true, sent });
     }
     if (p === '/admin/data' && method === 'GET') {
       const out = {
@@ -1248,6 +1413,11 @@ async function handleApi(req, res, url) {
           body.settings.surpriseDate = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '2026-12-23';
         }
         if (body.settings.surprisePercent != null) body.settings.surprisePercent = Math.max(0, Math.min(90, Number(body.settings.surprisePercent) || 0));
+        if (body.settings.orderNoticeTo != null) {
+          body.settings.orderNoticeTo = String(body.settings.orderNoticeTo).split(/[,;\s]+/)
+            .map((x) => x.trim()).filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x))
+            .slice(0, 5).join(', ').slice(0, 300);
+        }
       }
       db.settings = Object.assign({}, db.settings, body.settings || {});
       saveDb(true);

@@ -75,6 +75,7 @@
     $('#authView').hidden = true;
     $('#dashView').hidden = false;
     loadData();
+    initPush();
   }
 
   async function boot() {
@@ -175,6 +176,76 @@
     }
     if (e.target.closest('#navBackdrop') || e.target.closest('.admin-side a')) closeNav();
   });
+
+  /* ------------------------------------------------ إشعارات الطلبات على الموبايل */
+  function b64ToU8(v) {
+    const pad = '='.repeat((4 - (v.length % 4)) % 4);
+    const raw = atob((v + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function initPush() {
+    const card = $('#pushCard');
+    const btn = $('#pushBtn');
+    const testBtn = $('#pushTest');
+    const note = $('#pushState');
+    if (!card || !btn) return;
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (!supported) { card.hidden = true; return; }
+    let st = null;
+    try { st = await api('/admin/push/status'); } catch (e) { st = null; }
+    if (!st || !st.ok || !st.data.enabled) { card.hidden = true; return; }
+    card.hidden = false;
+    const say = (text, good) => {
+      if (!note) return;
+      note.hidden = false;
+      note.textContent = text;
+      note.style.color = good ? 'var(--sage-btn)' : 'var(--terra-d)';
+    };
+    let reg = null;
+    try { reg = await navigator.serviceWorker.register('/sw.js'); } catch (e) { card.hidden = true; return; }
+    let sub = null;
+    try { sub = await reg.pushManager.getSubscription(); } catch (e) { sub = null; }
+    const done = () => {
+      say('الإشعارات شغالة على الجهاز ده ✓', true);
+      btn.textContent = 'الإشعارات شغالة';
+      btn.disabled = true;
+      if (testBtn) testBtn.hidden = false;
+    };
+    if (sub) done();
+    else if (Notification.permission === 'denied') say('الإشعارات مقفولة من إعدادات المتصفح. افتحيها للموقع ده وبعدين اضغطي الزرار.', false);
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          say('من غير ما تسمحي بالإشعارات مش هينفع توصلك الطلبات.', false);
+          btn.disabled = false;
+          return;
+        }
+        let s2 = await reg.pushManager.getSubscription();
+        if (!s2) {
+          s2 = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(st.data.publicKey) });
+        }
+        const r = await api('/admin/push/subscribe', 'POST', { subscription: s2.toJSON() });
+        if (r.ok) done();
+        else { say('حصلت مشكلة، جربي تاني بعد شوية.', false); btn.disabled = false; }
+      } catch (e) {
+        say('المتصفح مش سامح بالإشعارات على الجهاز ده.', false);
+        btn.disabled = false;
+      }
+    });
+
+    if (testBtn) testBtn.addEventListener('click', async () => {
+      testBtn.disabled = true;
+      const r = await api('/admin/push/test', 'POST', {});
+      testBtn.disabled = false;
+      say(r.ok && r.data.sent ? 'بعتنالك إشعار تجريبي، شوفيه على الموبايل.' : 'مفيش جهاز متسجل بالإشعارات لسه.', !!r.ok);
+    });
+  }
 
   function closeNav() {
     const side = $('#adminSide');
@@ -585,7 +656,7 @@
   function renderSettings() {
     const form = $('#settingsForm');
     const s = DATA.settings || {};
-    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate'].forEach((k) => {
+    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate', 'orderNoticeTo'].forEach((k) => {
       if (form[k]) form[k].value = s[k] || '';
     });
     if (form.surpriseDate && !form.surpriseDate.value) form.surpriseDate.value = '2026-12-23';
@@ -632,7 +703,7 @@
     e.preventDefault();
     const fd = new FormData(e.target);
     const settings = {};
-    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate'].forEach((k) => { settings[k] = fd.get(k) || ''; });
+    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate', 'orderNoticeTo'].forEach((k) => { settings[k] = fd.get(k) || ''; });
     settings.surpriseEnabled = fd.get('surpriseEnabled') === 'true';
     settings.surpriseEarly = fd.get('surpriseEarly') === 'true';
     settings.surprisePercent = Number(fd.get('surprisePercent') || 0);

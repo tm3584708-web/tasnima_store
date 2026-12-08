@@ -767,7 +767,7 @@
     const count = last && last.count ? Number(last.count) : 0;
     const total = last && last.total != null ? Number(last.total) : null;
     let waText = 'أهلاً، طلبي رقم ' + num;
-    if (count) waText += ' — ' + arNum(count) + (count === 1 ? ' منتج' : ' منتجات');
+    if (count) waText += ' — ' + (count === 1 ? 'منتج واحد' : count === 2 ? 'منتجين' : arNum(count) + (count <= 10 ? ' منتجات' : ' منتج'));
     if (total != null) waText += ' — الإجمالي ' + money(total);
     waText += '، عايزة أتأكد من التفاصيل.';
     host.innerHTML = `

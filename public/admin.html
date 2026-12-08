@@ -275,6 +275,13 @@
     <!-- settings -->
     <section data-panel="settings" hidden>
       <form id="settingsForm">
+        <div class="admin-card" id="pushCard" hidden>
+          <h3>إشعارات الطلبات على الموبايل</h3>
+          <p class="form-note">لما يجيلك طلب جديد، الإشعار يظهر على موبايلك على طول من غير ما تفتحي حاجة.</p>
+          <button class="btn btn--primary" type="button" id="pushBtn">شغّلي إشعارات الطلبات على الموبايل</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="pushTest" hidden style="margin-inline-start:8px">جرّبي إشعار</button>
+          <p class="form-note" id="pushState" hidden></p>
+        </div>
         <div class="admin-card">
           <h3>العد التنازلي</h3>
           <div class="form-grid">
@@ -298,6 +305,13 @@
             <div class="field"><label>تيك توك</label><input name="tiktok"></div>
           </div>
           <p class="form-note">سيبي أي خانة فاضية لو مش عايزة تظهر في الموقع.</p>
+        </div>
+        <div class="admin-card">
+          <h3>إيميل إشعارات الطلبات</h3>
+          <div class="form-grid">
+            <div class="field"><label>إيميل إشعارات الطلبات</label><input name="orderNoticeTo" dir="ltr" placeholder="name@gmail.com, second@example.com"></div>
+          </div>
+          <p class="form-note">كل طلب جديد بيتبعت على الإيميل ده. لو عايزة أكتر من إيميل، افصليهم بفاصلة. سيبيها فاضية لو مش عايزة إيميلات.</p>
         </div>
         <div class="admin-card">
           <h3>أسعار الشحن</h3>
@@ -371,6 +385,6 @@
   </main>
 </div>
 
-<script src="/assets/js/admin.js?v=5" defer></script>
+<script src="/assets/js/admin.js?v=6" defer></script>
 </body>
 </html>
