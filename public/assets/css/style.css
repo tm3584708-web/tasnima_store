@@ -578,3 +578,10 @@ a.skip:focus{
 .price--sale{color:var(--terra-d);font-weight:700}
 .deal-tag{display:inline-flex;align-items:center;gap:6px;background:var(--terra);color:#fff;font-family:var(--head);
   font-size:.78rem;padding:4px 10px;border-radius:100px;margin-bottom:6px}
+
+/* ---------------- محرر مناطق الشحن في لوحة التحكم ---------------- */
+.zone-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;
+  padding:10px 12px;border:1px solid var(--terra-s);border-radius:var(--r-s);background:var(--white);margin-bottom:8px}
+.zone-row [data-zone-label]{grid-column:1/-1}
+.zone-row [data-zone-fee],.zone-row [data-zone-eta]{min-width:0}
+.zone-row [data-zone-del]{align-self:end;white-space:nowrap}

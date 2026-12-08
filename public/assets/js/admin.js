@@ -568,8 +568,9 @@
     ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate'].forEach((k) => {
       if (form[k]) form[k].value = s[k] || '';
     });
+    if (form.surpriseDate && !form.surpriseDate.value) form.surpriseDate.value = '2026-12-23';
     if (form.surprisePercent) form.surprisePercent.value = s.surprisePercent == null ? 25 : s.surprisePercent;
-    form.surpriseEnabled.value = s.surpriseEnabled ? 'true' : 'false';
+    form.surpriseEnabled.value = (s.surpriseEnabled == null ? true : !!s.surpriseEnabled) ? 'true' : 'false';
     if (form.surpriseEarly) form.surpriseEarly.value = s.surpriseEarly ? 'true' : 'false';
     renderZones(s.shippingZones || []);
   }

@@ -542,7 +542,7 @@ function surpriseState() {
   const st = db.settings || {};
   const date = String(st.surpriseDate || '2026-12-23').slice(0, 10);
   const percent = Math.max(0, Math.min(90, Number(st.surprisePercent == null ? 25 : st.surprisePercent) || 0));
-  const enabled = !!st.surpriseEnabled;
+  const enabled = st.surpriseEnabled == null ? true : !!st.surpriseEnabled;
   const today = cairoDate();
   return {
     enabled,
@@ -560,7 +560,7 @@ function publicSettings() {
     brand: 'تسنيما',
     slogan: 'إضافة تحلي حياتك',
     countdownTarget: s.countdownTarget || '2026-12-23T00:00:00+02:00',
-    surpriseEnabled: !!s.surpriseEnabled,
+    surpriseEnabled: s.surpriseEnabled == null ? true : !!s.surpriseEnabled,
     whatsapp: s.whatsapp || '',
     phone: s.phone || '',
     email: s.email || '',
@@ -575,6 +575,21 @@ function publicSettings() {
     freeShippingNote: s.freeShippingNote || '',
     ownerSetup: !!db.owner,
   };
+}
+
+/* الإعدادات زي ما لوحة التحكم لازم تشوفها: القيم المحفوظة فوق القيم الافتراضية في الكود */
+function adminSettings() {
+  const s = db.settings || {};
+  return Object.assign({}, s, {
+    countdownTarget: s.countdownTarget || '2026-12-23T00:00:00+02:00',
+    shippingZones: shippingZones(),
+    surpriseEnabled: s.surpriseEnabled == null ? true : !!s.surpriseEnabled,
+    surpriseEarly: !!s.surpriseEarly,
+    surpriseDate: String(s.surpriseDate || '2026-12-23').slice(0, 10),
+    surprisePercent: s.surprisePercent == null ? 25 : s.surprisePercent,
+    whatsapp: s.whatsapp || '201508221294',
+    facebook: s.facebook || 'https://www.facebook.com/tasnima.eg/',
+  });
 }
 
 function publicContent() {
@@ -872,7 +887,7 @@ async function handleApi(req, res, url) {
       }
       if (can(actor, 'orders') || can(actor, 'csv')) out.orders = db.orders;
       if (can(actor, 'content')) out.content = db.content;
-      if (can(actor, 'settings')) out.settings = db.settings;
+      if (can(actor, 'settings')) out.settings = adminSettings();
       return sendJson(res, 200, out);
     }
 
@@ -1025,7 +1040,10 @@ async function handleApi(req, res, url) {
         })).filter((z) => z.label);
       }
       if (body.settings) {
-        if (body.settings.surpriseDate != null) body.settings.surpriseDate = String(body.settings.surpriseDate).slice(0, 10);
+        if (body.settings.surpriseDate != null) {
+          const d = String(body.settings.surpriseDate).slice(0, 10);
+          body.settings.surpriseDate = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '2026-12-23';
+        }
         if (body.settings.surprisePercent != null) body.settings.surprisePercent = Math.max(0, Math.min(90, Number(body.settings.surprisePercent) || 0));
       }
       db.settings = Object.assign({}, db.settings, body.settings || {});
