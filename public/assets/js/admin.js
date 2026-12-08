@@ -6,6 +6,19 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => (n == null ? '—' : Number(n).toLocaleString('ar-EG') + ' ج.م');
 
+  /* عناوين الأعمدة تتحول لِ labels فوق كل خلية على الموبايل */
+  function labelTables(root) {
+    Array.from((root || document).querySelectorAll('table.table')).forEach((table) => {
+      const heads = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+      if (!heads.length) return;
+      Array.from(table.querySelectorAll('tbody tr')).forEach((tr) => {
+        Array.from(tr.querySelectorAll('td')).forEach((td, i) => {
+          td.setAttribute('data-label', heads[i] || '');
+        });
+      });
+    });
+  }
+
   let DATA = { products: [], categories: [], orders: [], content: {}, settings: {} };
   let SITE = {};
   let ME = { isOwner: false, perms: {}, email: '', name: '' };
@@ -126,7 +139,22 @@
       await api('/admin/logout', 'POST', {});
       location.reload();
     }
+    if (e.target.closest('#navToggle')) {
+      const side = $('#adminSide');
+      if (side) side.classList.add('open');
+      $('#navBackdrop').hidden = false;
+      document.body.classList.add('no-scroll');
+    }
+    if (e.target.closest('#navBackdrop') || e.target.closest('.admin-side a')) closeNav();
   });
+
+  function closeNav() {
+    const side = $('#adminSide');
+    if (side) side.classList.remove('open');
+    const bd = $('#navBackdrop');
+    if (bd) bd.hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
 
   /* ------------------------------------------------ data */
   async function loadData() {
@@ -143,6 +171,7 @@
     renderOrders();
     renderContent();
     renderSettings();
+    labelTables();
   }
 
   const TABS = { overview: 'نظرة عامة', products: 'المنتجات', categories: 'الأقسام', orders: 'الطلبات', content: 'المحتوى والصفحات', settings: 'الإعدادات', accounts: 'الحسابات', account: 'الحساب' };
@@ -459,6 +488,7 @@
         prompt(r.data.paid ? 'لينك التحميل (ابعتيه للعميل):' : 'لينك التحميل — لسه الدفع مش متأكد، مش هيشتغل قبل ما تحطي «مدفوع»:', url);
       }
     }));
+    labelTables(box);
     box.scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -560,6 +590,7 @@
         <td class="small">${l.product ? esc(l.product.name) : '<span class="tag tag--warn">مش لاقي منتج بالاسم ده</span>'}</td>
         <td>${money(l.row.price)}</td></tr>`).join('')}
       </tbody></table>`;
+    labelTables(box);
     $('#bulkApply').disabled = okCount === 0;
     return lines.filter((l) => l.product).map((l) => ({ id: l.product.id, name: l.product.name, price: l.row.price }));
   }
