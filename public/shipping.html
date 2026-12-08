@@ -12,8 +12,9 @@
 <meta name="theme-color" content="#FAF5EC">
 <link rel="icon" href="/assets/logo-sm.jpg">
 <link rel="apple-touch-icon" href="/assets/logo-sm.jpg">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=3">
+<link rel="stylesheet" href="/assets/css/style.css?v=4">
 <script>document.documentElement.classList.add("js")</script>
 
 </head>
@@ -23,6 +24,40 @@
 <main id="main">
 <section class="page-head"><div class="wrap"><h1 class="reveal">سياسة الشحن والتوصيل</h1></div></section>
 <section class="section section--tight"><div class="wrap"><div class="prose"><div data-field="shipping"></div></div></div></section>
+
+<section class="section section--tight">
+  <div class="wrap" style="max-width:900px">
+    <div class="card" style="padding:clamp(18px,3vw,28px)">
+      <h2 style="margin-top:0">أسعار الشحن ومواعيد التوصيل</h2>
+      <div data-shipping-table><p class="muted">بنحمّل الأسعار…</p></div>
+      <p class="form-note">السعر لكل أوردر. التوصيل بيبدأ من يوم تسجيل الشحنة، والمواعيد بتتحسب من وصول الشحنة لفرع المحافظة.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap" style="max-width:900px">
+    <div class="card" style="padding:clamp(18px,3vw,28px)">
+      <h2 style="margin-top:0">الاستبدال والمرتجعات مع شركة الشحن</h2>
+      <ul class="ship-terms">
+        <li>الاستبدال أو التجزئة متاح في الإسكندرية والقاهرة فقط، وفي بعض المحافظات التسليم كامل فقط.</li>
+        <li>مواعيد تسليم المرتجعات: القاهرة مرتين في الأسبوع، والمحافظات من ٧ إلى ١٠ أيام كحد أقصى.</li>
+        <li>لو اتأجل استلام الشحنة بعد وصول المندوب، بيتحسب شحن جديد عند إعادة المحاولة.</li>
+        <li>لو الشحنة خرجت من فرع الإسكندرية واتلغت، بيتحسب قيمة الشحن كاملة على المحافظات، ونص قيمة الشحن في الإسكندرية والقاهرة.</li>
+        <li>لو العميل رفض استلام الشحنة، بيتحسب قيمة الشحن كاملة.</li>
+      </ul>
+      <p class="form-note">الشروط دي جاية من شركة الشحن اللي بنتعامل معاها، وبنحاول دايمًا نظبط معاكي قبل أي رسوم إضافية.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ship-table{width:100%;border-collapse:collapse;font-size:.98rem}
+.ship-table th,.ship-table td{padding:10px 8px;border-bottom:1px solid var(--sage-s);text-align:start;vertical-align:top}
+.ship-table th{font-family:var(--head);color:var(--brown);background:var(--cream);font-weight:600}
+.ship-table td:first-child{font-family:var(--head)}
+.ship-terms{margin:0;padding-inline-start:20px;display:grid;gap:10px;color:var(--brown-2)}
+</style>
 
 </main>
 <div data-footer></div>

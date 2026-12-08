@@ -433,7 +433,8 @@
         <td class="small" dir="ltr">${esc(o.phone)}</td>
         <td>${o.subtotal == null ? '<span class="tag tag--warn">يتأكد</span>' : money(o.subtotal)}</td>
         <td><span class="tag ${o.status === 'new' ? 'tag--new' : o.status === 'cancelled' ? 'tag' : 'tag--ok'}">${esc(statusLabel(o.status))}</span></td>
-        <td>${o.payment === 'paid' ? '<span class="tag tag--ok">مدفوع</span>' : '<span class="tag tag--warn">غير مدفوع</span>'}</td>
+        <td>${o.payment === 'paid' ? '<span class="tag tag--ok">مدفوع</span>' : '<span class="tag tag--warn">غير مدفوع</span>'}
+          ${(o.items || []).some((it) => it.type === 'digital' || it.type === 'both') && !o.digitalSent ? '<span class="tag tag--new">ملف رقمي</span>' : ''}</td>
         <td><button class="btn btn--ghost btn--sm" data-order="${esc(o.id)}">فتح</button></td>
       </tr>`).join('')}</tbody>`;
   }
@@ -447,14 +448,18 @@
     box.hidden = false;
     const wa = ((DATA.settings || {}).whatsapp || '').replace(/[^0-9]/g, '');
     const phone = String(o.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20');
+    const digitalItems = (o.items || []).filter((it) => it.type === 'digital' || it.type === 'both');
+    const digitalMsg = 'أهلاً ' + o.name + '، معاكي تسنيما. دي نسخة ' + digitalItems.map((it) => it.name).join(' و') + ' من طلبك رقم ' + o.number + '، ولو في أي سؤال أنا موجودة.';
     box.innerHTML = `
       <h3>طلب ${esc(o.number)}</h3>
       <p class="small">${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span>${o.governorate ? ' · ' + esc(o.governorate) : ''}</p>
+      ${o.shippingZone ? `<p class="small">منطقة الشحن: ${esc(o.shippingZone.label)} · الشحن ${o.shippingFee == null ? 'يتأكد' : money(o.shippingFee)}${o.shippingZone.eta ? ' · ' + esc(o.shippingZone.eta) : ''}</p>` : ''}
       ${o.address ? `<p class="small">${esc(o.address)}</p>` : ''}
       ${o.notes ? `<p class="small">ملاحظات العميل: ${esc(o.notes)}</p>` : ''}
       <table class="table"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr></thead><tbody>
       ${o.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td><td>${it.price == null ? 'يتأكد' : money(it.price)}</td></tr>`).join('')}
       </tbody></table>
+      ${o.subtotal != null ? `<p class="small" style="margin-top:8px">المنتجات ${money(o.subtotal)}${o.shippingFee ? ' + الشحن ' + money(o.shippingFee) : ''} = <b>${money((o.subtotal || 0) + (o.shippingFee || 0))}</b></p>` : ''}
       ${has('orders') ? `<div class="form-grid" style="margin-top:14px">
         <div class="field"><label>حالة الطلب</label><select id="oStatus">
           ${Object.keys(STATUS).map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${STATUS[s]}</option>`).join('')}
@@ -470,10 +475,20 @@
         <a class="btn btn--sage btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phone)}?text=${encodeURIComponent('أهلاً ' + o.name + '، بخصوص طلبك رقم ' + o.number + ' من تسنيما')}">واتساب للعميل</a>
         ${has('orders') ? '<button class="btn btn--ghost btn--sm" id="oDel">حذف الطلب</button>' : ''}
       </div>
-      ${o.items.some((it) => (DATA.products.find((p) => p.id === it.id) || {}).digitalFile) ? `
-        <div style="margin-top:14px"><h4 style="font-family:var(--head);margin:0 0 8px">ملفات رقمية</h4>
-        ${o.items.filter((it) => (DATA.products.find((p) => p.id === it.id) || {}).digitalFile).map((it) => `<button class="btn btn--ghost btn--sm" data-dl="${esc(o.id)}|${esc(it.id)}">لينك تحميل: ${esc(it.name)}</button>`).join(' ')}
-        <p class="form-note">اللينك بيشتغل بس لما الدفع يبقى «مدفوع». ابعتيه للعميل بعد تأكيد الدفع.</p></div>` : ''}
+      ${digitalItems.length ? `
+        <div class="digital-box">
+          <h4>منتجات رقمية — الملف بيتبعت منك</h4>
+          <p class="small" style="margin:0 0 10px">${digitalItems.map((it) => esc(it.name)).join('، ')}</p>
+          <p class="small" style="margin:0 0 10px">
+            <span class="tag ${o.digitalSent ? 'tag--ok' : 'tag--warn'}">${o.digitalSent ? 'الملف اتبعت' : 'لسه ما اتبعتش'}</span>
+            ${o.digitalSent && o.digitalSentAt ? `<span class="muted small"> · ${new Date(o.digitalSentAt).toLocaleDateString('ar-EG')}</span>` : ''}
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn btn--sage btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phone)}?text=${encodeURIComponent(digitalMsg)}">ابعتيلها الملف على واتساب</a>
+            ${has('orders') ? `<button class="btn ${o.digitalSent ? 'btn--ghost' : 'btn--primary'} btn--sm" id="oDigital">${o.digitalSent ? 'رجّعيها: لسه ما اتبعتش' : 'علّمي إن الملف اتبعت'}</button>` : ''}
+          </div>
+          ${o.payment !== 'paid' ? '<p class="form-note">الدفع لسه مش متأكد — الأفضل تبعتيلها الملف بعد ما تتأكدي من الدفع.</p>' : ''}
+        </div>` : ''}
     `;
     const saveBtn = $('#oSave');
     if (saveBtn) saveBtn.addEventListener('click', async () => {
@@ -490,14 +505,14 @@
       loadData();
       box.hidden = true;
     });
-    $$('[data-dl]', box).forEach((btn) => btn.addEventListener('click', async () => {
-      const [oid, pid] = btn.getAttribute('data-dl').split('|');
-      const r = await api('/admin/download-link/' + oid + '/' + pid);
-      if (r.ok) {
-        const url = location.origin + r.data.url;
-        prompt(r.data.paid ? 'لينك التحميل (ابعتيه للعميل):' : 'لينك التحميل — لسه الدفع مش متأكد، مش هيشتغل قبل ما تحطي «مدفوع»:', url);
-      }
-    }));
+    const digitalBtn = $('#oDigital');
+    if (digitalBtn) digitalBtn.addEventListener('click', async () => {
+      await api('/admin/order/' + o.id, 'POST', { digitalSent: !o.digitalSent });
+      await loadData();
+      box.hidden = true;
+      const row = document.querySelector('[data-order="' + o.id + '"]');
+      if (row) row.click();
+    });
     labelTables(box);
     box.scrollIntoView({ behavior: 'smooth' });
   });
@@ -506,7 +521,7 @@
   function renderContent() {
     const form = $('#contentForm');
     const c = DATA.content || {};
-    ['heroTitle', 'heroSub', 'heroCta1', 'heroCta2', 'intro', 'surpriseTitle', 'surpriseText', 'surpriseDone', 'surpriseContent', 'about', 'privacy', 'returns', 'shipping', 'contactNote'].forEach((k) => {
+    ['heroTitle', 'heroSub', 'heroCta1', 'heroCta2', 'intro', 'surpriseTitle', 'surpriseText', 'surpriseDone', 'surpriseReveal', 'surpriseContent', 'about', 'privacy', 'returns', 'shipping', 'contactNote'].forEach((k) => {
       if (form[k]) form[k].value = c[k] || '';
     });
     renderFaq(c.faq || []);
@@ -538,7 +553,7 @@
     e.preventDefault();
     const fd = new FormData(e.target);
     const content = {};
-    ['heroTitle', 'heroSub', 'heroCta1', 'heroCta2', 'intro', 'surpriseTitle', 'surpriseText', 'surpriseDone', 'surpriseContent', 'about', 'privacy', 'returns', 'shipping', 'contactNote'].forEach((k) => { content[k] = fd.get(k) || ''; });
+    ['heroTitle', 'heroSub', 'heroCta1', 'heroCta2', 'intro', 'surpriseTitle', 'surpriseText', 'surpriseDone', 'surpriseReveal', 'surpriseContent', 'about', 'privacy', 'returns', 'shipping', 'contactNote'].forEach((k) => { content[k] = fd.get(k) || ''; });
     content.faq = readFaq();
     await api('/admin/content', 'POST', { content: content });
     $('#contentSaved').hidden = false;
@@ -550,17 +565,57 @@
   function renderSettings() {
     const form = $('#settingsForm');
     const s = DATA.settings || {};
-    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok'].forEach((k) => {
+    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate'].forEach((k) => {
       if (form[k]) form[k].value = s[k] || '';
     });
+    if (form.surprisePercent) form.surprisePercent.value = s.surprisePercent == null ? 25 : s.surprisePercent;
     form.surpriseEnabled.value = s.surpriseEnabled ? 'true' : 'false';
+    if (form.surpriseEarly) form.surpriseEarly.value = s.surpriseEarly ? 'true' : 'false';
+    renderZones(s.shippingZones || []);
   }
+
+  /* أسعار الشحن */
+  function renderZones(list) {
+    const box = $('[data-zones-editor]');
+    if (!box) return;
+    box.innerHTML = list.map((z) => `<div class="zone-row" data-zone-row data-id="${esc(z.id || '')}">
+      <input data-zone-label value="${esc(z.label || '')}" placeholder="المنطقة (مثال: القاهرة والجيزة)" aria-label="المنطقة">
+      <input data-zone-fee type="number" min="0" step="1" value="${z.fee == null ? '' : esc(z.fee)}" placeholder="السعر" aria-label="سعر الشحن">
+      <input data-zone-eta value="${esc(z.eta || '')}" placeholder="مدة التوصيل" aria-label="مدة التوصيل">
+      <button class="btn btn--ghost btn--sm" type="button" data-zone-del aria-label="حذف المنطقة">حذف</button>
+    </div>`).join('');
+  }
+  function readZones() {
+    return $$('[data-zone-row]').map((r) => ({
+      id: r.getAttribute('data-id') || '',
+      label: $('[data-zone-label]', r).value.trim(),
+      fee: $('[data-zone-fee]', r).value === '' ? null : Number($('[data-zone-fee]', r).value),
+      eta: $('[data-zone-eta]', r).value.trim(),
+    })).filter((z) => z.label);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#zoneAdd')) {
+      renderZones(readZones().concat([{ id: '', label: '', fee: null, eta: '' }]));
+      return;
+    }
+    const del = e.target.closest('[data-zone-del]');
+    if (del) {
+      const row = del.closest('[data-zone-row]');
+      const idx = Array.from($('[data-zones-editor]').children).indexOf(row);
+      const list = readZones();
+      list.splice(idx, 1);
+      renderZones(list);
+    }
+  });
   $('#settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const settings = {};
-    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok'].forEach((k) => { settings[k] = fd.get(k) || ''; });
+    ['countdownTarget', 'whatsapp', 'phone', 'email', 'address', 'facebook', 'youtube', 'instagram', 'tiktok', 'surpriseDate'].forEach((k) => { settings[k] = fd.get(k) || ''; });
     settings.surpriseEnabled = fd.get('surpriseEnabled') === 'true';
+    settings.surpriseEarly = fd.get('surpriseEarly') === 'true';
+    settings.surprisePercent = Number(fd.get('surprisePercent') || 0);
+    settings.shippingZones = readZones();
     await api('/admin/settings', 'POST', { settings: settings });
     $('#settingsSaved').hidden = false;
     setTimeout(() => { $('#settingsSaved').hidden = true; }, 2500);

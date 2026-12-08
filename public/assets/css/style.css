@@ -12,6 +12,8 @@
   --terra-s:#EBCFBE;
   --sage:#9FAA91;
   --sage-d:#7E8C6F;
+  --sage-btn:#6D795D;
+  --sage-btn-d:#58624C;
   --sage-s:#DCE4D2;
   --pink:#F4E1D5;
   --white:#FFFDFA;
@@ -67,8 +69,8 @@ ul{margin:0 0 1em;padding-inline-start:1.2em}
 .btn--primary:hover{background:var(--terra-d);transform:translateY(-2px);box-shadow:0 14px 30px rgba(185,111,84,.38)}
 .btn--ghost{background:var(--white);color:var(--brown);border:2px solid var(--sage-s);box-shadow:var(--shadow-s)}
 .btn--ghost:hover{border-color:var(--sage);transform:translateY(-2px)}
-.btn--sage{background:var(--sage);color:#fff;box-shadow:0 8px 22px rgba(159,170,145,.35)}
-.btn--sage:hover{background:var(--sage-d);transform:translateY(-2px)}
+.btn--sage{background:var(--sage-btn);color:#fff;box-shadow:0 8px 22px rgba(109,121,93,.35)}
+.btn--sage:hover{background:var(--sage-btn-d);transform:translateY(-2px)}
 .btn--sm{padding:10px 20px;font-size:.94rem}
 .btn--block{width:100%}
 .btn[disabled]{opacity:.55;pointer-events:none}
@@ -559,3 +561,20 @@ ul{margin:0 0 1em;padding-inline-start:1.2em}
   /* عشان العنوان الثابت مياكلش أول الكارت عند التمرير */
   .admin-card,.admin-main section{scroll-margin-top:74px}
 }
+
+/* ---------------- keyboard focus ---------------- */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,
+.btn:focus-visible,.pill:focus-visible,.icon-btn:focus-visible{
+  outline:3px solid var(--terra-d);outline-offset:3px;border-radius:8px;
+}
+a.skip:focus{
+  position:static!important;inset-inline-start:auto!important;display:inline-block;
+  padding:10px 18px;background:var(--terra-d);color:#fff;font-family:var(--head);
+  border-radius:0 0 14px 14px;z-index:300;
+}
+
+/* ---------------- سعر قبل وبعد الخصم ---------------- */
+.price--old{opacity:.55;font-size:.82em;text-decoration:line-through;margin-inline-end:8px;color:var(--brown-2)}
+.price--sale{color:var(--terra-d);font-weight:700}
+.deal-tag{display:inline-flex;align-items:center;gap:6px;background:var(--terra);color:#fff;font-family:var(--head);
+  font-size:.78rem;padding:4px 10px;border-radius:100px;margin-bottom:6px}

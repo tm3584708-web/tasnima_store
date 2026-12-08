@@ -26,6 +26,34 @@
       .then((r) => r.json().then((j) => ({ ok: r.ok, status: r.status, data: j })));
   }
 
+  function dealState() {
+    const d = (state.settings && state.settings.surprise) || {};
+    return { active: !!d.active, percent: Number(d.percent || 0) };
+  }
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  }
+  function dealLabel() {
+    const d = (state.settings && state.settings.surprise) || {};
+    const raw = String(d.date || '2026-12-23');
+    let when = '٢٣ ديسمبر';
+    try {
+      when = new Date(raw + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    } catch (e) {}
+    return 'خصم ' + when;
+  }
+  function salePrice(p) {
+    const d = dealState();
+    if (!d.active || p.price == null) return null;
+    return Math.round(Number(p.price) * (100 - d.percent) / 100);
+  }
+  function priceHtml(p) {
+    if (p.price == null) return '<span class="price price--ask">السعر يتأكد قبل الشحن</span>';
+    const sale = salePrice(p);
+    if (sale == null) return '<span class="price">' + money(p.price) + '</span>';
+    return '<span class="price"><s class="price--old">' + money(p.price) + '</s><span class="price--sale">' + money(sale) + '</span></span>';
+  }
+
   function money(n) {
     if (n == null) return null;
     const v = Number(n);
@@ -273,9 +301,7 @@
           <h3><a href="/product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
           <div class="product-card__meta">${cat ? esc(cat.name) : ''}${p.pages ? ' · ' + p.pages + ' صفحة' : ''}</div>
           <div class="product-card__foot">
-            ${p.price == null
-              ? '<span class="price price--ask">السعر يتأكد قبل الشحن</span>'
-              : '<span class="price">' + money(p.price) + '</span>'}
+            ${priceHtml(p)}
             <button class="add-mini" data-add="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للسلة">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </button>
@@ -336,7 +362,9 @@
   function mountCountdown() {
     const box = $('[data-countdown]');
     if (!box) return;
-    const target = Date.parse(state.settings.countdownTarget || '2026-12-23T00:00:00+02:00');
+    const sp = state.settings.surprise || {};
+    const when = (sp.enabled && sp.date) ? (sp.date + 'T00:00:00+02:00') : (state.settings.countdownTarget || '2026-12-23T00:00:00+02:00');
+    const target = Date.parse(when);
     const cells = {
       d: $('[data-cd="d"]', box), h: $('[data-cd="h"]', box),
       m: $('[data-cd="m"]', box), s: $('[data-cd="s"]', box),
@@ -370,8 +398,10 @@
     function revealSurprise() {
       const slot = $('[data-surprise-content]');
       if (!slot) return;
-      if (state.content.surpriseContent) {
-        slot.innerHTML = state.content.surpriseContent;
+      const reveal = state.content.surpriseReveal || state.content.surpriseContent;
+      if (reveal) {
+        slot.innerHTML = '<p style="font-family:var(--head);font-size:1.15rem;color:var(--terra-d);margin:0 0 10px">' + esc(reveal) + '</p>' +
+          (state.content.surpriseContent || '');
         slot.hidden = false;
       }
     }
@@ -461,11 +491,16 @@
     let type = params.get('type') || '';
     let q = '';
     const chips = $('[data-render="chips"]');
+    // فلتر النوع بيظهر بس لما يبقى فيه منتجات بنوع حقيقي (مش كله مطبوع ورقمي)
+    const hasRealTypes = state.products.some((p) => p.type === 'printed' || p.type === 'digital');
     if (chips) {
       chips.innerHTML = `<button class="pill ${!cat && !type ? 'pill--sage' : ''}" data-f-cat="">الكل</button>` +
-        state.categories.map((c) => `<button class="pill ${cat === c.id ? 'pill--sage' : ''}" data-f-cat="${esc(c.id)}">${esc(c.name)}</button>`).join('') +
-        `<button class="pill ${type === 'printed' ? 'pill--sage' : ''}" data-f-type="printed">مطبوع</button>` +
-        `<button class="pill ${type === 'digital' ? 'pill--sage' : ''}" data-f-type="digital">رقمي</button>`;
+        state.categories.filter((c) => hasRealTypes || c.kind !== 'format')
+          .map((c) => `<button class="pill ${cat === c.id ? 'pill--sage' : ''}" data-f-cat="${esc(c.id)}">${esc(c.name)}</button>`).join('') +
+        (hasRealTypes
+          ? `<button class="pill ${type === 'printed' ? 'pill--sage' : ''}" data-f-type="printed">مطبوع</button>` +
+            `<button class="pill ${type === 'digital' ? 'pill--sage' : ''}" data-f-type="digital">رقمي</button>`
+          : '');
     }
     function render() {
       let list = state.products.slice();
@@ -537,7 +572,10 @@
             <div class="buybox__price">
               ${p.price == null
                 ? '<span class="price price--ask" style="font-size:1rem">السعر بيتأكد معاكي قبل الشحن والدفع</span>'
-                : `<b>${money(p.price)}</b>`}
+                : (salePrice(p) == null
+                  ? `<b>${money(p.price)}</b>`
+                  : `<div>${dealState().percent ? `<span class="deal-tag">خصم ${arNum(dealState().percent)}٪ النهاردة</span>` : ''}</div>
+                     <div><s class="price--old" style="font-size:1.1rem">${money(p.price)}</s><b class="price--sale">${money(salePrice(p))}</b></div>`)}
             </div>
             <div class="buybox__row">
               <div class="qty">
@@ -580,13 +618,15 @@
         return;
       }
       const hasUnpriced = items.some((i) => i.price == null);
-      const subtotal = items.reduce((s, i) => s + (i.price == null ? 0 : i.price * i.qty), 0);
-      host.innerHTML = items.map((i) => `
+      const listTotal = items.reduce((s, i) => s + (i.price == null ? 0 : i.price * i.qty), 0);
+      const subtotal = items.reduce((s, i) => { const sp = salePrice(i); return s + (i.price == null ? 0 : (sp == null ? i.price : sp) * i.qty); }, 0);
+      const saved = listTotal - subtotal;
+      host.innerHTML = items.map((i) => { const sp = salePrice(i); return `
         <div class="cart-item">
           <div class="cart-item__img"><img src="${esc(thumbUrl(i.image))}"${thumbFallbackAttr(i.image)} alt="${esc(i.name)}" loading="lazy" decoding="async"></div>
           <div>
             <h3><a href="/product.html?id=${encodeURIComponent(i.id)}">${esc(i.name)}</a></h3>
-            <div class="cart-item__price">${i.price == null ? 'السعر يتأكد قبل الشحن' : money(i.price)}</div>
+            <div class="cart-item__price">${i.price == null ? 'السعر يتأكد قبل الشحن' : (sp == null ? money(i.price) : '<s class="price--old">' + money(i.price) + '</s>' + money(sp))}</div>
             <div style="margin-top:8px"><div class="qty">
               <button data-dec="${esc(i.id)}" aria-label="أقل">−</button>
               <input type="number" value="${i.qty}" min="1" max="50" data-qty="${esc(i.id)}" aria-label="الكمية">
@@ -594,17 +634,18 @@
             </div></div>
           </div>
           <div style="text-align:end">
-            <div style="font-family:var(--head);color:var(--brown)">${i.price == null ? '—' : money(i.price * i.qty)}</div>
+            <div style="font-family:var(--head);color:var(--brown)">${i.price == null ? '—' : money((sp == null ? i.price : sp) * i.qty)}</div>
             <button class="cart-item__rm" data-rm="${esc(i.id)}">إزالة</button>
           </div>
-        </div>`).join('');
+        </div>`; }).join('');
       const sum = $('[data-summary]');
       if (sum) {
         sum.innerHTML = `
           <h3 style="margin-top:0">ملخص الطلب</h3>
           <div class="summary__row"><span>عدد المنتجات</span><span>${items.reduce((s, i) => s + i.qty, 0)}</span></div>
-          <div class="summary__row"><span>المجموع</span><span>${hasUnpriced ? 'يتأكد' : money(subtotal)}</span></div>
-          <div class="summary__row"><span>الشحن</span><span>يتحدد حسب المحافظة</span></div>
+          <div class="summary__row"><span>المجموع</span><span>${hasUnpriced ? 'يتأكد' : money(listTotal)}</span></div>
+          ${saved > 0 ? `<div class="summary__row" style="color:var(--terra-d)"><span>${dealLabel()} (${arNum(dealState().percent)}٪)</span><span>− ${money(saved)}</span></div>` : ''}
+          <div class="summary__row"><span>الشحن</span><span>يتحدد حسب المنطقة</span></div>
           <div class="summary__row summary__row--total"><span>الإجمالي</span><span>${hasUnpriced ? 'يتأكد قبل الشحن' : money(subtotal)}</span></div>
           ${hasUnpriced ? '<p class="form-note">في منتجات لسه من غير سعر معلن. هنأكدلك الإجمالي والشحن قبل التنفيذ، ومفيش دفع قبل ما توافقي.</p>' : ''}
           <a class="btn btn--primary btn--block" style="margin-top:14px" href="/checkout.html">إتمام الطلب</a>`;
@@ -633,12 +674,29 @@
     }
     const hasPrinted = items.some((i) => i.type !== 'digital');
     const hasUnpriced = items.some((i) => i.price == null);
-    const subtotal = items.reduce((s, i) => s + (i.price == null ? 0 : i.price * i.qty), 0);
-    if (sumBox) {
-      sumBox.innerHTML = items.map((i) => `
-        <div class="summary__row"><span>${esc(i.name)} × ${i.qty}</span><span>${i.price == null ? 'يتأكد' : money(i.price * i.qty)}</span></div>`).join('') +
-        `<div class="summary__row summary__row--total"><span>الإجمالي</span><span>${hasUnpriced ? 'يتأكد قبل الشحن' : money(subtotal)}</span></div>`;
+    const listTotal = items.reduce((s, i) => s + (i.price == null ? 0 : i.price * i.qty), 0);
+    const subtotal = items.reduce((s, i) => { const sp = salePrice(i); return s + (i.price == null ? 0 : (sp == null ? i.price : sp) * i.qty); }, 0);
+    const saved = listTotal - subtotal;
+    const zones = state.settings.shippingZones || [];
+    const zoneSel = $('[data-zones]');
+    if (zoneSel && zoneSel.options.length <= 1) {
+      zoneSel.innerHTML = '<option value="">اختاري منطقتك</option>' +
+        zones.map((z) => `<option value="${esc(z.id)}">${esc(z.label)} — ${z.fee == null ? 'الشحن يتأكد' : money(z.fee)}</option>`).join('');
     }
+    const chosenZone = () => zones.find((z) => zoneSel && z.id === zoneSel.value) || null;
+    function paintSummary() {
+      if (!sumBox) return;
+      const z = chosenZone();
+      const fee = hasPrinted && z && z.fee != null ? Number(z.fee) : null;
+      const total = hasUnpriced || fee == null ? null : subtotal + fee;
+      sumBox.innerHTML = items.map((i) => { const sp = salePrice(i); return `
+        <div class="summary__row"><span>${esc(i.name)} × ${i.qty}</span><span>${i.price == null ? 'يتأكد' : money((sp == null ? i.price : sp) * i.qty)}</span></div>`; }).join('') +
+        (saved > 0 ? `<div class="summary__row" style="color:var(--terra-d)"><span>${dealLabel()} (${arNum(dealState().percent)}٪)</span><span>− ${money(saved)}</span></div>` : '') +
+        `<div class="summary__row"><span>الشحن${z && z.eta ? ' — ' + esc(z.eta) : ''}</span><span>${!hasPrinted ? 'مش مطلوب' : fee == null ? 'اختاري منطقتك' : money(fee)}</span></div>` +
+        `<div class="summary__row summary__row--total"><span>الإجمالي</span><span>${hasUnpriced ? 'يتأكد قبل الشحن' : total == null ? 'يتأكد' : money(total)}</span></div>`;
+    }
+    paintSummary();
+    if (zoneSel) zoneSel.addEventListener('change', paintSummary);
     const printedBlock = $('[data-printed-fields]');
     if (printedBlock) printedBlock.hidden = !hasPrinted;
 
@@ -650,7 +708,7 @@
       const fd = new FormData(form);
       const payload = {
         name: fd.get('name'), phone: fd.get('phone'),
-        governorate: fd.get('governorate') || '', address: fd.get('address') || '',
+        zone: fd.get('zone') || '', address: fd.get('address') || '',
         notes: fd.get('notes') || '', paymentMethod: fd.get('paymentMethod') || 'cod',
         shippingMethod: fd.get('shippingMethod') || '',
         hp: fd.get('website') || '',
@@ -659,7 +717,7 @@
       const res = await api('/orders', { method: 'POST', body: JSON.stringify(payload) });
       if (!res.ok) {
         btn.disabled = false;
-        const map = { name: 'الاسم', phone: 'رقم الموبايل', governorate: 'المحافظة', address: 'العنوان', items: 'السلة' };
+        const map = { name: 'الاسم', phone: 'رقم الموبايل', zone: 'منطقة الشحن', governorate: 'منطقة الشحن', address: 'العنوان', items: 'السلة' };
         const fields = (res.data.fields || []).map((f) => map[f] || f).join('، ');
         if (errBox) { errBox.textContent = 'محتاجين نتأكد من: ' + (fields || 'البيانات') + '.'; errBox.hidden = false; }
         return;
@@ -701,6 +759,14 @@
     if (faq && Array.isArray(state.content.faq)) {
       faq.innerHTML = state.content.faq.map((f) => `
         <div class="faq__item"><button class="faq__q">${esc(f.q)}</button><div class="faq__a"><p>${esc(f.a)}</p></div></div>`).join('');
+    }
+    const shipTable = $('[data-shipping-table]');
+    if (shipTable) {
+      const zones = state.settings.shippingZones || [];
+      shipTable.innerHTML = `<table class="ship-table"><thead><tr><th>المنطقة</th><th>الشحن</th><th>مدة التوصيل</th></tr></thead><tbody>` +
+        zones.map((z) => `<tr><td>${esc(z.label)}</td><td>${z.fee == null ? 'يتأكد' : money(z.fee)}</td>` +
+          `<td>${esc(z.eta || '—')}${z.note ? '<br><span class="muted small">' + esc(z.note) + '</span>' : ''}</td></tr>`).join('') +
+        `</tbody></table>`;
     }
     const contact = $('[data-contact]');
     if (contact) {

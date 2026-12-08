@@ -12,8 +12,9 @@
 <meta name="theme-color" content="#FAF5EC">
 <link rel="icon" href="/assets/logo-sm.jpg">
 <link rel="apple-touch-icon" href="/assets/logo-sm.jpg">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=3">
+<link rel="stylesheet" href="/assets/css/style.css?v=4">
 <script>document.documentElement.classList.add("js")</script>
 
 </head>
@@ -40,9 +41,12 @@
       <div data-printed-fields hidden>
         <h3 style="margin-top:20px;font-size:1.05rem">بيانات الشحن (للمنتجات المطبوعة)</h3>
         <div class="form-grid">
-          <div class="field">
-            <label for="governorate">المحافظة</label>
-            <input id="governorate" name="governorate" placeholder="مثال: الإسكندرية">
+          <div class="field field--full">
+            <label for="zone">منطقة الشحن</label>
+            <select id="zone" name="zone" data-zones required>
+              <option value="">اختاري منطقتك</option>
+            </select>
+            <span class="hint">سعر الشحن ومدة التوصيل بيظهروا في ملخص الطلب تحت.</span>
           </div>
           <div class="field">
             <label for="shippingMethod">طريقة الشحن</label>
@@ -73,7 +77,7 @@
     <aside class="summary">
       <h3 style="margin-top:0">ملخص الطلب</h3>
       <div data-checkout-summary></div>
-      <div class="summary__row"><span>الشحن</span><span>حسب المحافظة</span></div>
+
       <p class="form-note">الطلب بيتأكد تلقائيًا لو مردتيش على رسالة التأكيد خلال ٤٨ ساعة.</p>
     </aside>
   </div>

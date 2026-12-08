@@ -184,6 +184,192 @@ const MIME = {
   '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
 
+
+/* ---------------------------------------------------------------- seo */
+const SITE_INFO = {
+  name: 'تسنيما',
+  tagline: 'إضافة تحلي حياتك',
+  facebook: 'https://www.facebook.com/tasnima.eg/',
+  youtube: 'https://www.youtube.com/@tasnimaeg',
+  whatsapp: '+201508221294',
+  image: '/assets/hero-scene.jpg',
+};
+
+function siteOrigin(req) {
+  const host = String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || '').split(',')[0].trim() || 'localhost';
+  const proto = String((req && req.headers['x-forwarded-proto']) || '').split(',')[0].trim() ||
+    (/^(localhost|127\.|\[::1\])/.test(host) ? 'http' : 'https');
+  return proto + '://' + host;
+}
+function escAttr(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escXml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function absUrl(origin, u) {
+  if (!u) return origin + SITE_INFO.image;
+  return /^https?:/i.test(u) ? u : origin + u;
+}
+function clampText(v, n) {
+  const t = String(v || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
+}
+
+function productLd(p, canonical, origin) {
+  const cat = (db.categories.find((c) => c.id === p.category) || {}).name || '';
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    sku: p.id,
+    url: canonical,
+    image: [absUrl(origin, p.image)],
+    description: clampText(p.description || p.short || p.name, 500),
+    brand: { '@type': 'Brand', name: SITE_INFO.name },
+    inLanguage: 'ar',
+  };
+  if (cat) ld.category = cat;
+  if (p.pages) ld.numberOfPages = Number(p.pages);
+  if (p.price != null && isFinite(Number(p.price))) {
+    const deal = surpriseState();
+    const effective = deal.active ? Math.round(Number(p.price) * (100 - deal.percent) / 100) : Number(p.price);
+    ld.offers = {
+      '@type': 'Offer',
+      url: canonical,
+      priceCurrency: 'EGP',
+      price: effective.toFixed(2),
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: SITE_INFO.name, url: origin + '/' },
+    };
+  }
+  return ld;
+}
+
+function homeLd(origin) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: SITE_INFO.name,
+      alternateName: 'Tasnima',
+      url: origin + '/',
+      logo: origin + '/assets/logo.jpg',
+      description: 'تسنيما: كتب وأنشطة تعليمية وتربوية للأطفال، وبلانرز.',
+      sameAs: [SITE_INFO.facebook, SITE_INFO.youtube],
+      contactPoint: [{
+        '@type': 'ContactPoint',
+        telephone: SITE_INFO.whatsapp,
+        contactType: 'customer service',
+        availableLanguage: ['ar'],
+        areaServed: 'EG',
+      }],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_INFO.name,
+      url: origin + '/',
+      inLanguage: 'ar',
+      publisher: { '@type': 'Organization', name: SITE_INFO.name },
+    },
+  ];
+}
+
+function pageSeo(req, rel, urlPath) {
+  const origin = siteOrigin(req);
+  const query = String(urlPath || '').split('?')[1] || '';
+  const clean = rel === '/index.html' ? '/' : rel;
+  const base = {
+    title: '', description: '', image: origin + SITE_INFO.image, imageAlt: SITE_INFO.name,
+    canonical: origin + clean, ogType: 'website', jsonld: [], status: 200, robots: '',
+  };
+  if (clean === '/product.html') {
+    const id = new URLSearchParams(query).get('id') || '';
+    const prod = db.products.find((x) => x.id === id && x.published !== false);
+    if (!prod) {
+      return Object.assign(base, {
+        title: 'المنتج مش موجود | ' + SITE_INFO.name,
+        description: 'المنتج ده مش موجود أو اتشال.',
+        canonical: origin + '/products.html',
+        robots: 'noindex,follow',
+        status: 404,
+      });
+    }
+    const canonical = origin + '/product.html?id=' + encodeURIComponent(prod.id);
+    return Object.assign(base, {
+      title: prod.name + ' | ' + SITE_INFO.name,
+      description: clampText(prod.short || prod.description || prod.name, 200),
+      image: absUrl(origin, prod.image),
+      imageAlt: prod.name,
+      canonical,
+      ogType: 'product',
+      jsonld: [productLd(prod, canonical, origin)],
+    });
+  }
+  if (clean === '/') return Object.assign(base, { jsonld: homeLd(origin) });
+  if (clean === '/admin.html') return Object.assign(base, { robots: 'noindex,nofollow' });
+  return base;
+}
+
+function injectSeo(html, seo) {
+  const htmlTitle = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
+  const htmlDesc = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1];
+  const title = seo.title || (htmlTitle || SITE_INFO.name).trim();
+  const description = seo.description || (htmlDesc || '').trim();
+  const tags = [
+    '<title>' + escAttr(title) + '</title>',
+    '<meta name="description" content="' + escAttr(description) + '">',
+    '<link rel="canonical" href="' + escAttr(seo.canonical) + '">',
+    seo.robots ? '<meta name="robots" content="' + escAttr(seo.robots) + '">' : '',
+    '<meta property="og:type" content="' + escAttr(seo.ogType) + '">',
+    '<meta property="og:site_name" content="' + escAttr(SITE_INFO.name) + '">',
+    '<meta property="og:locale" content="ar_EG">',
+    '<meta property="og:title" content="' + escAttr(title) + '">',
+    '<meta property="og:description" content="' + escAttr(description) + '">',
+    '<meta property="og:url" content="' + escAttr(seo.canonical) + '">',
+    '<meta property="og:image" content="' + escAttr(seo.image) + '">',
+    '<meta property="og:image:alt" content="' + escAttr(seo.imageAlt || '') + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:title" content="' + escAttr(title) + '">',
+    '<meta name="twitter:description" content="' + escAttr(description) + '">',
+    '<meta name="twitter:image" content="' + escAttr(seo.image) + '">',
+    '<meta name="twitter:image:alt" content="' + escAttr(seo.imageAlt || '') + '">',
+  ].filter(Boolean);
+  for (const ld of seo.jsonld || []) {
+    tags.push('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>');
+  }
+  const stripped = html
+    .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
+    .replace(/<meta name="description"[^>]*>\s*/gi, '')
+    .replace(/<meta name="robots"[^>]*>\s*/gi, '')
+    .replace(/<meta property="og:[^"]*"[^>]*>\s*/gi, '')
+    .replace(/<meta name="twitter:[^"]*"[^>]*>\s*/gi, '')
+    .replace(/<link rel="canonical"[^>]*>\s*/gi, '');
+  return stripped.replace('</head>', tags.join('\n') + '\n</head>');
+}
+
+function sitemapXml(origin) {
+  const pages = ['/', '/products.html', '/about.html', '/contact.html', '/faq.html', '/shipping.html', '/returns.html', '/privacy.html'];
+  const urls = [];
+  for (const pg of pages) {
+    const file = path.join(PUBLIC_DIR, pg === '/' ? 'index.html' : pg.slice(1));
+    let lastmod = '';
+    try { lastmod = fs.statSync(file).mtime.toISOString().slice(0, 10); } catch (e) {}
+    urls.push({ loc: origin + pg, lastmod });
+  }
+  for (const pr of db.products) {
+    if (pr.published === false) continue;
+    const lastmod = String(pr.updatedAt || pr.createdAt || '').slice(0, 10);
+    urls.push({ loc: origin + '/product.html?id=' + encodeURIComponent(pr.id), lastmod });
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((u) => '  <url><loc>' + escXml(u.loc) + '</loc>' + (u.lastmod ? '<lastmod>' + escXml(u.lastmod) + '</lastmod>' : '') + '</url>').join('\n') +
+    '\n</urlset>\n';
+}
+
 function send(res, status, body, headers) {
   const h = Object.assign({ 'X-Content-Type-Options': 'nosniff' }, headers || {});
   res.writeHead(status, h);
@@ -251,6 +437,28 @@ function serveStatic(req, res, urlPath) {
       'Content-Type': type,
       'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
     };
+    if (ext === '.html') {
+      const raw = fs.readFileSync(full, 'utf8');
+      const seo = pageSeo(req, rel, urlPath);
+      const out = Buffer.from(injectSeo(raw, seo), 'utf8');
+      const tag = '"' + crypto.createHash('md5').update(out).digest('hex') + '"';
+      if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
+      headers.ETag = tag;
+      const acc = req.headers['accept-encoding'] || '';
+      if (out.length > 1024 && /\bbr\b/.test(acc)) {
+        headers['Content-Encoding'] = 'br';
+        headers['Vary'] = 'Accept-Encoding';
+        return send(res, seo.status || 200, zlib.brotliCompressSync(out, {
+          params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length },
+        }), headers);
+      }
+      if (out.length > 1024 && /\bgzip\b/.test(acc)) {
+        headers['Content-Encoding'] = 'gzip';
+        headers['Vary'] = 'Accept-Encoding';
+        return send(res, seo.status || 200, zlib.gzipSync(out, { level: 6 }), headers);
+      }
+      return send(res, seo.status || 200, out, headers);
+    }
     const etag = '"' + st.size.toString(16) + '-' + Math.round(st.mtimeMs).toString(16) + '"';
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
     headers.ETag = etag;
@@ -295,6 +503,57 @@ function publicCategories() {
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
+/* مناطق الشحن وأسعارها — قابلة للتعديل من لوحة التحكم */
+const DEFAULT_SHIPPING_ZONES = [
+  { id: 'alex-abuqir-moharam', label: 'الإسكندرية: من أبو قير حتى محرم بك', fee: 45, eta: 'نفس اليوم', note: '' },
+  { id: 'alex-wardian-kilo21', label: 'الإسكندرية: من الورديان حتى الكيلو ٢١', fee: 50, eta: 'نفس اليوم', note: '' },
+  { id: 'alex-abuqir-maamoura', label: 'أبو قير والمعمورة والإصلاح وطوسون', fee: 50, eta: '٤٨ ساعة', note: '' },
+  { id: 'alex-awayed-mahmoudia', label: 'العوايد والمحمودية', fee: 50, eta: 'نفس اليوم', note: '' },
+  { id: 'alex-abis-bridge', label: 'أبيس حتى أول الكوبري', fee: 50, eta: 'نفس اليوم', note: '' },
+  { id: 'alex-outskirts', label: 'أطراف الإسكندرية (أبيس ١–١٠، العوايد، خورشيد، المراغي، أبو ثلاث، الكنج، عبد القادر، العامرية، البرج)', fee: 70, eta: '٧٢ ساعة', note: 'التغطية يومين في الأسبوع' },
+  { id: 'cairo-giza', label: 'القاهرة والجيزة', fee: 80, eta: '٤٨ ساعة', note: '' },
+  { id: 'new-cities', label: 'المدن الجديدة وأطراف القاهرة', fee: 95, eta: '٧٢ ساعة', note: '' },
+  { id: 'delta-canal', label: 'مدن الدلتا والقناة', fee: 85, eta: '٧٢–٩٦ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'north-coast', label: 'الساحل الشمالي', fee: 100, eta: '٧٢–٩٦ ساعة', note: '' },
+  { id: 'minya-fayoum-beniseuf', label: 'المنيا والفيوم وبني سويف', fee: 105, eta: '٧٢–١٢٠ ساعة', note: '' },
+  { id: 'asyut-sohag-qena-luxor', label: 'أسيوط وسوهاج وقنا والأقصر', fee: 115, eta: '٧٢–١٢٠ ساعة', note: '' },
+  { id: 'aswan', label: 'أسوان', fee: 140, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'red-sea', label: 'البحر الأحمر', fee: 190, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'matrouh', label: 'مرسى مطروح', fee: 165, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'north-sinai', label: 'شمال سيناء', fee: 175, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'south-sinai', label: 'جنوب سيناء', fee: 180, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+  { id: 'new-valley', label: 'الوادي الجديد', fee: 210, eta: '٧٢–١٦٨ ساعة', note: 'من وصول الشحنة لفرع المحافظة' },
+];
+
+function shippingZones() {
+  const z = db.settings && db.settings.shippingZones;
+  return Array.isArray(z) && z.length ? z : DEFAULT_SHIPPING_ZONES;
+}
+
+/* المفاجأة: خصم في يوم محدد بتوقيت القاهرة */
+function cairoDate() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+function surpriseState() {
+  const st = db.settings || {};
+  const date = String(st.surpriseDate || '2026-12-23').slice(0, 10);
+  const percent = Math.max(0, Math.min(90, Number(st.surprisePercent == null ? 25 : st.surprisePercent) || 0));
+  const enabled = !!st.surpriseEnabled;
+  const today = cairoDate();
+  return {
+    enabled,
+    early: !!st.surpriseEarly,
+    date,
+    percent,
+    today,
+    active: enabled && percent > 0 && today === date,
+  };
+}
+
 function publicSettings() {
   const s = db.settings || {};
   return {
@@ -311,6 +570,8 @@ function publicSettings() {
     tiktok: s.tiktok || '',
     address: s.address || '',
     shippingMethods: s.shippingMethods || [],
+    shippingZones: shippingZones(),
+    surprise: surpriseState(),
     freeShippingNote: s.freeShippingNote || '',
     ownerSetup: !!db.owner,
   };
@@ -327,8 +588,9 @@ function publicContent() {
     surpriseTitle: c.surpriseTitle || 'مستعدين للمفاجأة؟ 🎁',
     surpriseText: c.surpriseText || 'في يوم 23-12 في مفاجأة كبيرة مستنياكم من تسنيما!',
     surpriseDone: c.surpriseDone || 'وصل يوم المفاجأة! افتحوا مفاجأة تسنيما ❤️',
-    surpriseContent: (db.settings.surpriseEnabled || surpriseUnlocked()) ? (c.surpriseContent || '') : '',
-    surpriseUnlocked: (db.settings.surpriseEnabled || surpriseUnlocked()),
+    surpriseReveal: c.surpriseReveal || ('خصم ' + String(surpriseState().percent).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) + '٪ على كل المنتجات النهاردة بس'),
+    surpriseContent: (surpriseState().early || surpriseState().active) ? (c.surpriseContent || '') : '',
+    surpriseUnlocked: (surpriseState().early || surpriseState().active),
     about: c.about || '',
     faq: c.faq || [],
     privacy: c.privacy || '',
@@ -376,11 +638,18 @@ const server = http.createServer(async (req, res) => {
   try {
     if (p.startsWith('/api/')) return await handleApi(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+    if (p === '/robots.txt') {
+      const body = 'User-agent: *\nAllow: /\n\nSitemap: ' + siteOrigin(req) + '/sitemap.xml\n';
+      return send(res, 200, Buffer.from(body, 'utf8'), { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    }
+    if (p === '/sitemap.xml') {
+      return send(res, 200, Buffer.from(sitemapXml(siteOrigin(req)), 'utf8'), { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+    }
     if (p.startsWith('/admin')) {
       // serve the dashboard shell; access control happens on the API side
       return serveStatic(req, res, '/admin.html');
     }
-    return serveStatic(req, res, p);
+    return serveStatic(req, res, p + (url.search || ''));
   } catch (err) {
     const msg = err && err.message === 'too_large' ? 'too_large' : 'server_error';
     if (!res.headersSent) sendJson(res, msg === 'too_large' ? 413 : 500, { error: msg });
@@ -411,23 +680,28 @@ async function handleApi(req, res, url) {
     const errs = [];
     const name = String(body.name || '').trim();
     const phone = String(body.phone || '').trim();
-    const governorate = String(body.governorate || '').trim();
     const address = String(body.address || '').trim();
+    const zones = shippingZones();
+    const zone = zones.find((z) => z.id === String(body.zone || '').trim()) || null;
+    const governorate = zone ? zone.label : String(body.governorate || '').trim();
     const items = Array.isArray(body.items) ? body.items : [];
     if (name.length < 3) errs.push('name');
     if (!/^[0-9+\s-]{8,20}$/.test(phone)) errs.push('phone');
     if (!items.length) errs.push('items');
     const clean = [];
+    const deal = surpriseState();
     for (const it of items) {
       const prod = db.products.find((x) => x.id === it.id && x.published !== false);
       if (!prod) continue;
       const qty = Math.max(1, Math.min(50, parseInt(it.qty, 10) || 1));
-      clean.push({ id: prod.id, name: prod.name, type: prod.type, price: prod.price == null ? null : Number(prod.price), qty });
+      const listPrice = prod.price == null ? null : Number(prod.price);
+      const price = listPrice == null ? null : (deal.active ? Math.round(listPrice * (100 - deal.percent) / 100) : listPrice);
+      clean.push({ id: prod.id, name: prod.name, type: prod.type, price, listPrice, qty });
     }
     if (!clean.length) errs.push('items');
     const hasPrinted = clean.some((c) => c.type === 'printed' || c.type === 'both');
     if (hasPrinted) {
-      if (governorate.length < 2) errs.push('governorate');
+      if (!zone && governorate.length < 2) errs.push('zone');
       if (address.length < 5) errs.push('address');
     }
     if (errs.length) return sendJson(res, 400, { error: 'validation', fields: errs });
@@ -447,6 +721,11 @@ async function handleApi(req, res, url) {
       items: clean,
       subtotal: hasUnpriced ? null : subtotal,
       hasUnpriced,
+      discountPercent: deal.active ? deal.percent : 0,
+      discountAmount: deal.active ? clean.reduce((n, c) => n + ((c.listPrice == null || c.price == null ? 0 : (c.listPrice - c.price) * c.qty)), 0) : 0,
+      shippingZone: zone ? { id: zone.id, label: zone.label, fee: Number(zone.fee), eta: zone.eta || '' } : null,
+      shippingFee: hasPrinted && zone ? Number(zone.fee) : 0,
+      total: hasUnpriced || (hasPrinted && !zone) ? null : subtotal + (hasPrinted && zone ? Number(zone.fee) : 0),
     };
     db.orders.unshift(order);
     saveDb();
@@ -736,6 +1015,19 @@ async function handleApi(req, res, url) {
     }
     if (p === '/admin/settings' && method === 'POST') {
       const body = await readJsonBody(req);
+      if (body.settings && Array.isArray(body.settings.shippingZones)) {
+        body.settings.shippingZones = body.settings.shippingZones.map((z) => ({
+          id: String(z.id || '').slice(0, 40) || 'z-' + crypto.randomBytes(3).toString('hex'),
+          label: String(z.label || '').trim().slice(0, 140),
+          fee: z.fee == null || z.fee === '' ? null : Math.max(0, Number(z.fee)),
+          eta: String(z.eta || '').trim().slice(0, 40),
+          note: String(z.note || '').trim().slice(0, 140),
+        })).filter((z) => z.label);
+      }
+      if (body.settings) {
+        if (body.settings.surpriseDate != null) body.settings.surpriseDate = String(body.settings.surpriseDate).slice(0, 10);
+        if (body.settings.surprisePercent != null) body.settings.surprisePercent = Math.max(0, Math.min(90, Number(body.settings.surprisePercent) || 0));
+      }
       db.settings = Object.assign({}, db.settings, body.settings || {});
       saveDb(true);
       return sendJson(res, 200, { ok: true });
@@ -748,6 +1040,10 @@ async function handleApi(req, res, url) {
       if (body.status) order.status = String(body.status).slice(0, 20);
       if (body.payment) order.payment = String(body.payment).slice(0, 20);
       if (typeof body.note === 'string') order.adminNote = body.note.slice(0, 500);
+      if (typeof body.digitalSent === 'boolean') {
+        order.digitalSent = body.digitalSent;
+        order.digitalSentAt = body.digitalSent ? new Date().toISOString() : null;
+      }
       if (body.prices && typeof body.prices === 'object' && can(actor, 'prices')) {
         order.items.forEach((it) => {
           if (body.prices[it.id] != null) it.price = Number(body.prices[it.id]);
@@ -755,6 +1051,7 @@ async function handleApi(req, res, url) {
         const hasUnpriced = order.items.some((it) => it.price == null);
         order.hasUnpriced = hasUnpriced;
         order.subtotal = hasUnpriced ? null : order.items.reduce((s, it) => s + it.price * it.qty, 0);
+        order.total = hasUnpriced ? null : order.subtotal + (order.shippingFee || 0);
       }
       saveDb(true);
       return sendJson(res, 200, { ok: true, order });
@@ -804,7 +1101,7 @@ async function handleApi(req, res, url) {
     if (p === '/admin/orders.csv' && method === 'GET') {
       const STATUS_AR = { new: 'جديد', confirmed: 'تم التأكيد', shipped: 'تم الشحن', delivered: 'تم التسليم', cancelled: 'ملغي' };
       const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const head = ['رقم الطلب', 'التاريخ', 'الاسم', 'الموبايل', 'المحافظة', 'العنوان', 'المنتجات', 'عدد القطع', 'الإجمالي', 'الحالة', 'الدفع', 'طريقة الدفع', 'ملاحظات'];
+      const head = ['رقم الطلب', 'التاريخ', 'الاسم', 'الموبايل', 'منطقة الشحن', 'العنوان', 'المنتجات', 'عدد القطع', 'المنتجات (ج.م)', 'الشحن (ج.م)', 'الإجمالي (ج.م)', 'الحالة', 'الدفع', 'طريقة الدفع', 'ملاحظات'];
       const lines = [head.map(cell).join(',')];
       for (const o of db.orders) {
         const items = o.items.map((it) => it.name + ' ×' + it.qty).join(' | ');
@@ -815,6 +1112,8 @@ async function handleApi(req, res, url) {
           o.name, o.phone, o.governorate || '', o.address || '',
           items, qty,
           o.subtotal == null ? 'يتأكد قبل الشحن' : o.subtotal,
+          o.shippingFee == null ? 0 : o.shippingFee,
+          o.total == null ? 'يتأكد' : o.total,
           STATUS_AR[o.status] || o.status,
           o.payment === 'paid' ? 'مدفوع' : 'غير مدفوع',
           o.paymentMethod === 'transfer' ? 'تحويل مسبق' : 'دفع عند الاستلام',

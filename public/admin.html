@@ -6,9 +6,19 @@
 <title>لوحة التحكم | تسنيما</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/assets/logo-sm.jpg">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=3">
+<link rel="stylesheet" href="/assets/css/style.css?v=4">
 <script>document.documentElement.classList.add("js")</script>
+<style>
+.digital-box{margin-top:14px;border:1px solid var(--sage-s);border-radius:14px;padding:14px;background:var(--cream)}
+.digital-box h4{font-family:var(--head);margin:0 0 6px;font-size:1rem}
+</style>
+<style>
+.zone-row{display:grid;grid-template-columns:1fr 92px 120px auto;gap:8px;margin-bottom:8px;align-items:center}
+.zone-row input{width:100%}
+@media(max-width:700px){.zone-row{grid-template-columns:1fr 1fr;}.zone-row [data-zone-del]{grid-column:2;justify-self:end}}
+</style>
 </head>
 <body data-page="admin">
 
@@ -237,7 +247,8 @@
             <div class="field"><label>عنوان المفاجأة</label><input name="surpriseTitle"></div>
             <div class="field"><label>نص قبل الميعاد</label><input name="surpriseText"></div>
             <div class="field field--full"><label>نص بعد الميعاد</label><input name="surpriseDone"></div>
-            <div class="field field--full"><label>محتوى المفاجأة (بيظهر في يوم 23-12)</label><textarea name="surpriseContent" placeholder="اكتبي هنا اللي عايزة يظهر في يوم المفاجأة"></textarea></div>
+            <div class="field field--full"><label>نص المفاجأة في يومها</label><input name="surpriseReveal" placeholder="خصم ٢٥٪ على كل المنتجات النهاردة بس"></div>
+            <div class="field field--full"><label>محتوى المفاجأة (اختياري — بيظهر في يوم 23-12)</label><textarea name="surpriseContent" placeholder="اكتبي هنا اللي عايزة يظهر في يوم المفاجأة"></textarea></div>
           </div>
         </div>
         <div class="admin-card">
@@ -268,7 +279,10 @@
           <h3>العد التنازلي</h3>
           <div class="form-grid">
             <div class="field"><label>ميعاد المفاجأة (بتوقيت القاهرة)</label><input name="countdownTarget" placeholder="2026-12-23T00:00:00+02:00"></div>
-            <div class="field"><label>إظهار محتوى المفاجأة بدري</label><select name="surpriseEnabled"><option value="false">لا — تظهر في الميعاد</option><option value="true">نعم — ظهرت الآن</option></select></div>
+            <div class="field"><label>المفاجأة شغالة</label><select name="surpriseEnabled"><option value="false">لا</option><option value="true">نعم — الخصم بيطبق في يومه بس</option></select></div>
+            <div class="field"><label>يوم المفاجأة</label><input name="surpriseDate" type="date"></div>
+            <div class="field"><label>نسبة الخصم ٪</label><input name="surprisePercent" type="number" min="0" max="90" step="1"></div>
+            <div class="field"><label>إظهار المحتوى بدري</label><select name="surpriseEarly"><option value="false">لا</option><option value="true">نعم</option></select></div>
           </div>
         </div>
         <div class="admin-card">
@@ -284,6 +298,12 @@
             <div class="field"><label>تيك توك</label><input name="tiktok"></div>
           </div>
           <p class="form-note">سيبي أي خانة فاضية لو مش عايزة تظهر في الموقع.</p>
+        </div>
+        <div class="admin-card">
+          <h3>أسعار الشحن</h3>
+          <p class="form-note">السعر بالجنيه لكل أوردر. التعديل هنا بيظهر في صفحة الشحن وفي إجمالي الطلب على طول.</p>
+          <div data-zones-editor></div>
+          <button class="btn btn--ghost btn--sm" type="button" id="zoneAdd">+ منطقة جديدة</button>
         </div>
         <button class="btn btn--primary" type="submit">حفظ الإعدادات</button>
         <span class="tag" id="settingsSaved" hidden style="margin-inline-start:10px">تم الحفظ</span>
