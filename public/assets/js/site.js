@@ -106,6 +106,22 @@
     setTimeout(() => wrap.remove(), 2800);
   }
 
+  /* ---------------- contact ---------------- */
+  // بيانات التواصل الرسمية. بتستخدم لو الإعدادات في لوحة التحكم فاضية.
+  const CONTACT_WA = '201508221294';
+  const CONTACT_WA_TEXT = '\u0660\u0661\u0665\u0660\u0668\u0662\u0662\u0661\u0662\u0669\u0664';
+  const CONTACT_FB = 'https://www.facebook.com/tasnima.eg/';
+  function waDigits() {
+    const raw = String((state.settings && state.settings.whatsapp) || CONTACT_WA);
+    return raw.replace(/[^0-9]/g, '') || CONTACT_WA;
+  }
+  function waLink(text) {
+    return 'https://wa.me/' + waDigits() + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+  function fbLink() {
+    return String((state.settings && state.settings.facebook) || CONTACT_FB);
+  }
+
   /* ---------------- icons ---------------- */
   const ICONS = {
     book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M19 18v3H6.5"/></svg>',
@@ -129,6 +145,8 @@
     phone: '<svg viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 1.5a12 12 0 0 0 5.5 5.5L15 13l5 2v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.2 2 2 0 0 1 5 3z"/></svg>',
     pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   };
+  // أيقونة واتساب ملوّنة للهيدر (الأصل مرسوم للتعبئة)
+  const WA_ICON = ICONS.whatsapp.replace('<svg ', '<svg style="fill:var(--sage-d);stroke:none" ');
 
   /* ---------------- header / footer ---------------- */
   const NAV = [
@@ -154,6 +172,9 @@
             ${NAV.map((n) => `<a href="${n.href}" class="${path === n.href ? 'is-active' : ''}">${n.label}</a>`).join('')}
           </nav>
           <div class="header__actions">
+            <a class="icon-btn" href="${esc(waLink())}" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب">
+              ${WA_ICON}
+            </a>
             <a class="icon-btn" href="/cart.html" aria-label="سلة المشتريات">
               ${ICONS.cart}
               <span class="cart-count" data-cart-count>0</span>
@@ -189,7 +210,7 @@
     if (!host) return;
     const s = state.settings;
     const social = [
-      s.facebook ? { icon: ICONS.facebook, href: s.facebook, label: 'فيسبوك' } : '',
+      { icon: ICONS.facebook, href: fbLink(), label: 'صفحة تسنيما على فيسبوك' },
       s.youtube ? { icon: ICONS.youtube, href: s.youtube, label: 'يوتيوب' } : '',
       s.instagram ? { icon: ICONS.facebook, href: s.instagram, label: 'إنستجرام' } : '',
     ].filter(Boolean);
@@ -223,9 +244,10 @@
           <div>
             <h4>تواصلي معنا</h4>
             <ul>
+              <li><a href="${esc(waLink())}" target="_blank" rel="noopener">واتساب: <bdi dir="ltr">${CONTACT_WA_TEXT}</bdi></a></li>
+              <li><a href="${esc(fbLink())}" target="_blank" rel="noopener">صفحة تسنيما على فيسبوك</a></li>
               ${s.phone ? `<li><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></li>` : ''}
               ${s.email ? `<li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>` : ''}
-              ${s.whatsapp ? `<li><a href="https://wa.me/${esc(s.whatsapp.replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener">واتساب</a></li>` : ''}
               <li><a href="/contact.html">صفحة التواصل</a></li>
             </ul>
           </div>
@@ -653,7 +675,7 @@
     const params = new URLSearchParams(location.search);
     const num = params.get('n') || '';
     const id = params.get('id') || '';
-    const wa = state.settings.whatsapp ? state.settings.whatsapp.replace(/[^0-9]/g, '') : '';
+    const wa = waDigits();
     host.innerHTML = `
       <div class="card" style="padding:clamp(24px,4vw,44px);max-width:640px;margin-inline:auto;text-align:center">
         <div style="font-size:2.4rem">🎉</div>
@@ -686,12 +708,13 @@
       contact.innerHTML = [
         s.phone ? `<li>${ICONS.phone}<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></li>` : '',
         s.email ? `<li>${ICONS.mail}<a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>` : '',
-        s.whatsapp ? `<li>${ICONS.whatsapp}<a href="https://wa.me/${esc(s.whatsapp.replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener">واتساب</a></li>` : '',
-        s.facebook ? `<li>${ICONS.facebook}<a href="${esc(s.facebook)}" target="_blank" rel="noopener">فيسبوك</a></li>` : '',
         s.youtube ? `<li>${ICONS.youtube}<a href="${esc(s.youtube)}" target="_blank" rel="noopener">يوتيوب</a></li>` : '',
+        s.instagram ? `<li>${ICONS.facebook}<a href="${esc(s.instagram)}" target="_blank" rel="noopener">إنستجرام</a></li>` : '',
         s.address ? `<li>${ICONS.pin}<span>${esc(s.address)}</span></li>` : '',
       ].filter(Boolean).join('');
     }
+    $$('[data-wa]').forEach((a) => a.setAttribute('href', waLink(a.getAttribute('data-wa') || '')));
+    $$('[data-fb]').forEach((a) => a.setAttribute('href', fbLink()));
   }
 
   /* ---------------- boot ---------------- */
