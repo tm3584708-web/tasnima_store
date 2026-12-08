@@ -11,6 +11,14 @@
     const m = String(u || '').match(THUMB_RE);
     return m ? '/assets/covers/thumb/' + m[1] + '.webp' : String(u || '');
   }
+  /* الاسم الأول بس، وفاضي لو الاسم مش موجود */
+  function firstName(v) {
+    const s = String(v || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    const first = s.split(' ')[0];
+    return first.length >= 2 ? first : s;
+  }
+
   function thumbFallbackAttr(u) {
     const m = String(u || '').match(THUMB_RE);
     return m ? ' data-fallback="/assets/covers/thumb/' + m[1] + '.jpg"' : '';
@@ -459,7 +467,9 @@
     const wa = ((DATA.settings || {}).whatsapp || '').replace(/[^0-9]/g, '');
     const phone = String(o.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20');
     const digitalItems = (o.items || []).filter((it) => it.type === 'digital' || it.type === 'both');
-    const digitalMsg = 'أهلاً ' + o.name + '، معاكي تسنيما. دي نسخة ' + digitalItems.map((it) => it.name).join(' و') + ' من طلبك رقم ' + o.number + '، ولو في أي سؤال أنا موجودة.';
+    const nm = firstName(o.name);
+    const hi = nm ? ' ' + nm : '';
+    const digitalMsg = 'أهلاً' + hi + '، معاكي تسنيما. دي نسخة ' + digitalItems.map((it) => it.name).join(' و') + ' من طلبك رقم ' + o.number + '، ولو في أي سؤال أنا موجودة.';
     box.innerHTML = `
       <h3>طلب ${esc(o.number)}</h3>
       <p class="small">${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span>${o.governorate ? ' · ' + esc(o.governorate) : ''}</p>
@@ -482,7 +492,7 @@
       <div class="field"><label>ملاحظة داخلية</label><input id="oNote" value="${esc(o.adminNote || '')}"></div>` : '<p class="small muted">عندك صلاحية عرض الطلبات بس.</p>'}
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
         ${has('orders') ? '<button class="btn btn--primary btn--sm" id="oSave">حفظ</button>' : ''}
-        <a class="btn btn--sage btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phone)}?text=${encodeURIComponent('أهلاً ' + o.name + '، بخصوص طلبك رقم ' + o.number + ' من تسنيما')}">واتساب للعميل</a>
+        <a class="btn btn--sage btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(phone)}?text=${encodeURIComponent('أهلاً' + hi + '، بخصوص طلبك رقم ' + o.number + ' من تسنيما')}">واتساب للعميل</a>
         ${has('orders') ? '<button class="btn btn--ghost btn--sm" id="oDel">حذف الطلب</button>' : ''}
       </div>
       ${digitalItems.length ? `

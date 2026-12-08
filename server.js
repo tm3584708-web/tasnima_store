@@ -942,7 +942,7 @@ async function handleApi(req, res, url) {
     };
     db.orders.unshift(order);
     saveDb();
-    sendJson(res, 201, { ok: true, order: { number: order.number, id: order.id, subtotal: order.subtotal } });
+    sendJson(res, 201, { ok: true, order: { number: order.number, id: order.id, subtotal: order.subtotal, total: order.total, count: clean.reduce((n, c) => n + c.qty, 0) } });
     // الإشعار بعد رد الطلب، عشان أي بطء في البريد ما يعطلش العميل
     setImmediate(() => {
       notifyNewOrder(order).catch((e) => console.error('[order-mail] ' + (e && e.message ? e.message : e)));

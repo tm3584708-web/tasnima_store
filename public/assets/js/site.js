@@ -13,6 +13,14 @@
     const m = s.match(THUMB_RE);
     return m ? '/assets/covers/thumb/' + m[1] + '.webp' : s;
   }
+  /* الاسم الأول بس، وفاضي لو الاسم مش موجود — عشان مفيش «يا» متعلقة في الهوا */
+  function firstName(v) {
+    const s = String(v || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    const first = s.split(' ')[0];
+    return first.length >= 2 ? first : s;
+  }
+
   function thumbFallbackAttr(u) {
     const m = String(u || '').match(THUMB_RE);
     return m ? ' data-fallback="/assets/covers/thumb/' + m[1] + '.jpg"' : '';
@@ -733,6 +741,14 @@
         return;
       }
       writeCart([]);
+      try {
+        sessionStorage.setItem('tasnima_last_order', JSON.stringify({
+          n: res.data.order.number,
+          name: String(payload.name || '').trim(),
+          count: res.data.order.count || 0,
+          total: res.data.order.total == null ? null : res.data.order.total,
+        }));
+      } catch (e) { /* التخزين ممكن يكون مقفول */ }
       location.href = '/order-success.html?n=' + encodeURIComponent(res.data.order.number) + '&id=' + encodeURIComponent(res.data.order.id);
     });
   }
@@ -744,13 +760,23 @@
     const num = params.get('n') || '';
     const id = params.get('id') || '';
     const wa = waDigits();
+    let last = null;
+    try { last = JSON.parse(sessionStorage.getItem('tasnima_last_order') || 'null'); } catch (e) { last = null; }
+    if (!last || String(last.n || '') !== num) last = null;
+    const nm = last ? firstName(last.name) : '';
+    const count = last && last.count ? Number(last.count) : 0;
+    const total = last && last.total != null ? Number(last.total) : null;
+    let waText = 'أهلاً، طلبي رقم ' + num;
+    if (count) waText += ' — ' + arNum(count) + (count === 1 ? ' منتج' : ' منتجات');
+    if (total != null) waText += ' — الإجمالي ' + money(total);
+    waText += '، عايزة أتأكد من التفاصيل.';
     host.innerHTML = `
       <div class="card" style="padding:clamp(24px,4vw,44px);max-width:640px;margin-inline:auto;text-align:center">
         <div style="font-size:2.4rem">🎉</div>
-        <h1 style="font-size:1.6rem">وصلنا طلبك يا ${''}</h1>
+        <h1 style="font-size:1.6rem">${nm ? 'وصلنا طلبك يا ' + esc(nm) : 'وصلنا طلبك'}</h1>
         <p class="muted">رقم الطلب: <b style="font-family:var(--head);color:var(--terra)">${esc(num)}</b></p>
         <p>هنتواصل معاكي على رقم الموبايل اللي كتبتيه عشان نأكد المنتج المناسب والتفاصيل قبل أي دفع، زي سياسة تسنيما.</p>
-        ${wa ? `<a class="btn btn--sage" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent('أهلاً، طلبي رقم ' + num)}">كلّمينا على واتساب</a>` : ''}
+        ${wa ? `<a class="btn btn--sage" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waText)}">كلّمينا على واتساب</a>` : ''}
         <a class="btn btn--ghost" href="/products.html">كمّلي تسوق</a>
       </div>`;
   }
