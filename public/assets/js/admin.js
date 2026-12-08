@@ -13,8 +13,18 @@
   }
   function thumbFallbackAttr(u) {
     const m = String(u || '').match(THUMB_RE);
-    return m ? ' onerror="this.onerror=null;this.src=\'/assets/covers/thumb/' + m[1] + '.jpg\'"' : '';
+    return m ? ' data-fallback="/assets/covers/thumb/' + m[1] + '.jpg"' : '';
   }
+
+  /* صورة بديلة لو الأصل مش موجود — بدون onerror إنلاين عشان CSP */
+  document.addEventListener('error', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'IMG' && el.dataset && el.dataset.fallback) {
+      const f = el.dataset.fallback;
+      delete el.dataset.fallback;
+      el.src = f;
+    }
+  }, true);
 
   /* عناوين الأعمدة تتحول لِ labels فوق كل خلية على الموبايل */
   function labelTables(root) {

@@ -15,8 +15,18 @@
   }
   function thumbFallbackAttr(u) {
     const m = String(u || '').match(THUMB_RE);
-    return m ? ' onerror="this.onerror=null;this.src=\'/assets/covers/thumb/' + m[1] + '.jpg\'"' : '';
+    return m ? ' data-fallback="/assets/covers/thumb/' + m[1] + '.jpg"' : '';
   }
+
+  /* صورة بديلة لو الأصل مش موجود — بدون onerror إنلاين عشان CSP */
+  document.addEventListener('error', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'IMG' && el.dataset && el.dataset.fallback) {
+      const f = el.dataset.fallback;
+      delete el.dataset.fallback;
+      el.src = f;
+    }
+  }, true);
 
   /* ---------------- state ---------------- */
   const state = { site: null, products: [], categories: [], settings: {}, content: {} };
@@ -194,7 +204,7 @@
       <header class="header" id="siteHeader">
         <div class="wrap header__inner">
           <a class="brand" href="/" aria-label="تسنيما - الرئيسية">
-            <img src="/assets/logo-sm.webp" onerror="this.onerror=null;this.src='/assets/logo-sm.jpg'" alt="شعار تسنيما" width="52" height="52" decoding="async">
+            <img src="/assets/logo-sm.webp" data-fallback="/assets/logo-sm.jpg" alt="شعار تسنيما" width="52" height="52" decoding="async">
           </a>
           <nav class="nav" id="mainNav">
             ${NAV.map((n) => `<a href="${n.href}" class="${path === n.href ? 'is-active' : ''}">${n.label}</a>`).join('')}
@@ -246,7 +256,7 @@
       <footer class="footer">
         <div class="wrap footer__grid">
           <div class="footer__brand">
-            <img src="/assets/logo-sm.webp" onerror="this.onerror=null;this.src='/assets/logo-sm.jpg'" alt="تسنيما" width="160" height="160" loading="lazy" decoding="async">
+            <img src="/assets/logo-sm.webp" data-fallback="/assets/logo-sm.jpg" alt="تسنيما" width="160" height="160" loading="lazy" decoding="async">
             <p style="font-family:var(--head);font-size:1.05rem;color:#fff;margin:0 0 6px">تسنيما… إضافة تحلي حياتك</p>
             <p class="small" style="opacity:.8;margin:0">كتب وأنشطة تعليمية وتربوية للأطفال، وبلانرز بتنظيم حياتك.</p>
             ${social.length ? `<div class="footer__social">${social.map((x) => `<a href="${esc(x.href)}" target="_blank" rel="noopener" aria-label="${x.label}">${x.icon}</a>`).join('')}</div>` : ''}

@@ -8,6 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const net = require('net');
+const tls = require('tls');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -418,6 +420,53 @@ async function readJsonBody(req, limit) {
   try { return JSON.parse(raw); } catch (e) { throw new Error('bad_json'); }
 }
 
+/* سياسة أمان المحتوى: السكربتات الداخلية بس بالـnonce، الستايلات الإنلاين مسموحة */
+function cspFor(nonce) {
+  return [
+    "default-src 'self'",
+    nonce ? "script-src 'self' 'nonce-" + nonce + "'" : "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ');
+}
+
+function sendHtmlPage(req, res, full, rel, urlPath, forceStatus) {
+  const raw = fs.readFileSync(full, 'utf8');
+  const seo = pageSeo(req, rel, urlPath);
+  if (forceStatus === 404) { seo.status = 404; seo.robots = 'noindex,follow'; }
+  const injected = injectSeo(raw, seo);
+  // مفيش ETag للصفحات: كل رد بياخد nonce جديد، فالصفحة لازم تتبعت كاملة كل مرة
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const out = Buffer.from(injected.replace(/<script>/g, '<script nonce="' + nonce + '">'), 'utf8');
+  const headers = {
+    'Content-Type': MIME['.html'],
+    'Cache-Control': 'no-cache',
+    'Content-Security-Policy': cspFor(nonce),
+  };
+  const acc = req.headers['accept-encoding'] || '';
+  if (out.length > 1024 && /\bbr\b/.test(acc)) {
+    headers['Content-Encoding'] = 'br';
+    headers['Vary'] = 'Accept-Encoding';
+    return send(res, seo.status || 200, zlib.brotliCompressSync(out, {
+      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length },
+    }), headers);
+  }
+  if (out.length > 1024 && /\bgzip\b/.test(acc)) {
+    headers['Content-Encoding'] = 'gzip';
+    headers['Vary'] = 'Accept-Encoding';
+    return send(res, seo.status || 200, zlib.gzipSync(out, { level: 6 }), headers);
+  }
+  return send(res, seo.status || 200, out, headers);
+}
+
 function serveStatic(req, res, urlPath) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
   if (rel === '/' || rel === '') rel = '/index.html';
@@ -427,7 +476,7 @@ function serveStatic(req, res, urlPath) {
   fs.stat(full, (err, st) => {
     if (err || !st.isFile()) {
       const notFound = path.join(PUBLIC_DIR, '404.html');
-      if (fs.existsSync(notFound)) return send(res, 404, fs.readFileSync(notFound), { 'Content-Type': MIME['.html'] });
+      if (fs.existsSync(notFound)) return sendHtmlPage(req, res, notFound, '/404.html', '/404.html', 404);
       return send(res, 404, 'Not found');
     }
     const ext = path.extname(full).toLowerCase();
@@ -437,28 +486,7 @@ function serveStatic(req, res, urlPath) {
       'Content-Type': type,
       'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
     };
-    if (ext === '.html') {
-      const raw = fs.readFileSync(full, 'utf8');
-      const seo = pageSeo(req, rel, urlPath);
-      const out = Buffer.from(injectSeo(raw, seo), 'utf8');
-      const tag = '"' + crypto.createHash('md5').update(out).digest('hex') + '"';
-      if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
-      headers.ETag = tag;
-      const acc = req.headers['accept-encoding'] || '';
-      if (out.length > 1024 && /\bbr\b/.test(acc)) {
-        headers['Content-Encoding'] = 'br';
-        headers['Vary'] = 'Accept-Encoding';
-        return send(res, seo.status || 200, zlib.brotliCompressSync(out, {
-          params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length },
-        }), headers);
-      }
-      if (out.length > 1024 && /\bgzip\b/.test(acc)) {
-        headers['Content-Encoding'] = 'gzip';
-        headers['Vary'] = 'Accept-Encoding';
-        return send(res, seo.status || 200, zlib.gzipSync(out, { level: 6 }), headers);
-      }
-      return send(res, seo.status || 200, out, headers);
-    }
+    if (ext === '.html') return sendHtmlPage(req, res, full, rel, urlPath, 0);
     const etag = '"' + st.size.toString(16) + '-' + Math.round(st.mtimeMs).toString(16) + '"';
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
     headers.ETag = etag;
@@ -484,6 +512,166 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(200, headers);
     fs.createReadStream(full).pipe(res);
   });
+}
+
+/* ------------------------------------------------------------ إشعار الطلبات بالإيميل */
+/* كل إعدادات البريد من متغيرات البيئة. لو أي واحدة ناقصة، الميزة بتتقفل بهدوء. */
+function mailConfig() {
+  const e = process.env;
+  const host = String(e.SMTP_HOST || '').trim();
+  const port = parseInt(String(e.SMTP_PORT || ''), 10);
+  const user = String(e.SMTP_USER || '').trim();
+  const pass = String(e.SMTP_PASS || '');
+  const from = String(e.SMTP_FROM || e.ORDER_NOTICE_FROM || user || '').trim();
+  const to = String(e.ORDER_NOTICE_TO || '').trim();
+  if (!host || !port || !from || !to) return null;
+  const secure = String(e.SMTP_SECURE || '').toLowerCase() === 'true' || port === 465;
+  return { host, port, user, pass, from, to, secure };
+}
+
+function smtpReader(sock) {
+  let buf = '';
+  const ready = [];
+  const waiting = [];
+  const pump = () => {
+    let again = true;
+    while (again) {
+      again = false;
+      const lines = buf.split('\r\n');
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (/^\d{3} /.test(lines[i])) {
+          const reply = lines.slice(0, i + 1).join('\n');
+          buf = lines.slice(i + 1).join('\r\n');
+          const w = waiting.shift();
+          if (w) w(reply); else ready.push(reply);
+          again = true;
+          break;
+        }
+      }
+    }
+  };
+  sock.on('data', (d) => { buf += d.toString('utf8'); pump(); });
+  return () => new Promise((resolve, reject) => {
+    if (ready.length) return resolve(ready.shift());
+    const t = setTimeout(() => reject(new Error('smtp timeout')), 15000);
+    waiting.push((r) => { clearTimeout(t); resolve(r); });
+  });
+}
+
+function smtpConnect(cfg) {
+  return new Promise((resolve, reject) => {
+    const opts = { host: cfg.host, port: cfg.port };
+    const sock = cfg.secure
+      ? tls.connect(Object.assign({ servername: cfg.host }, opts), () => resolve(sock))
+      : net.connect(opts, () => resolve(sock));
+    sock.setTimeout(20000, () => sock.destroy(new Error('smtp timeout')));
+    sock.once('error', reject);
+  });
+}
+
+function smtpUpgrade(sock, host) {
+  return new Promise((resolve, reject) => {
+    const s = tls.connect({ socket: sock, servername: host }, () => resolve(s));
+    s.once('error', reject);
+    s.setTimeout(20000, () => s.destroy(new Error('smtp tls timeout')));
+  });
+}
+
+function buildMail(from, to, subject, text) {
+  const b64 = (v) => Buffer.from(String(v), 'utf8').toString('base64');
+  const body = b64(text).replace(/(.{76})/g, '$1\r\n');
+  const domain = (from.split('@')[1] || 'tasnima.local').replace(/[^a-zA-Z0-9.-]/g, '') || 'tasnima.local';
+  return [
+    'From: ' + from,
+    'To: ' + to,
+    'Subject: =?UTF-8?B?' + b64(subject) + '?=',
+    'Date: ' + new Date().toUTCString(),
+    'Message-ID: <' + crypto.randomBytes(10).toString('hex') + '@' + domain + '>',
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    body,
+  ].join('\r\n');
+}
+
+async function smtpSendMail(cfg, message) {
+  let sock = await smtpConnect(cfg);
+  try {
+    let read = smtpReader(sock);
+    const need = (reply, codes, what) => {
+      const code = parseInt(String(reply).slice(0, 3), 10);
+      if (codes.indexOf(code) < 0) throw new Error(what + ' ' + code);
+      return code;
+    };
+    need(await read(), [220], 'greeting');
+    sock.write('EHLO tasnima.local\r\n');
+    let reply = await read();
+    need(reply, [250], 'EHLO');
+    if (!cfg.secure && /STARTTLS/i.test(reply)) {
+      sock.write('STARTTLS\r\n');
+      need(await read(), [220], 'STARTTLS');
+      sock = await smtpUpgrade(sock, cfg.host);
+      read = smtpReader(sock);
+      sock.write('EHLO tasnima.local\r\n');
+      need(await read(), [250], 'EHLO2');
+    }
+    if (cfg.user && cfg.pass) {
+      const plain = Buffer.from('\u0000' + cfg.user + '\u0000' + cfg.pass, 'utf8').toString('base64');
+      sock.write('AUTH PLAIN ' + plain + '\r\n');
+      reply = await read();
+      if (parseInt(String(reply).slice(0, 3), 10) !== 235) {
+        sock.write('AUTH LOGIN\r\n');
+        need(await read(), [334], 'AUTH LOGIN');
+        sock.write(Buffer.from(cfg.user, 'utf8').toString('base64') + '\r\n');
+        need(await read(), [334], 'user');
+        sock.write(Buffer.from(cfg.pass, 'utf8').toString('base64') + '\r\n');
+        need(await read(), [235], 'pass');
+      }
+    }
+    sock.write('MAIL FROM:<' + cfg.from + '>\r\n');
+    need(await read(), [250], 'MAIL FROM');
+    sock.write('RCPT TO:<' + cfg.to + '>\r\n');
+    need(await read(), [250, 251], 'RCPT TO');
+    sock.write('DATA\r\n');
+    need(await read(), [354], 'DATA');
+    sock.write(message.replace(/\r\n\./g, '\r\n..') + '\r\n.\r\n');
+    need(await read(), [250], 'end of data');
+    sock.write('QUIT\r\n');
+    try { await read(); } catch (e) { /* السيرفر ممكن يقفل */ }
+    sock.end();
+  } catch (e) {
+    try { sock.destroy(); } catch (x) { /* متجاهل */ }
+    throw e;
+  }
+}
+
+async function notifyNewOrder(order) {
+  const cfg = mailConfig();
+  if (!cfg) return; // مفيش إعدادات بريد: الإشعار مقفول
+  const money = (n) => (n == null ? 'يتأكد' : String(Math.round(n)) + ' ج.م');
+  const lines = [
+    'طلب جديد من موقع تسنيما',
+    '',
+    'رقم الطلب: ' + order.number,
+    'الاسم: ' + order.name,
+    'الموبايل: ' + order.phone,
+    'المنطقة: ' + (order.governorate || '-'),
+  ];
+  if (order.address) lines.push('العنوان: ' + order.address);
+  lines.push('', 'المنتجات:');
+  for (const it of order.items || []) {
+    lines.push('- ' + it.name + ' × ' + it.qty + (it.price == null ? ' (السعر يتأكد)' : ' = ' + money(it.price * it.qty)));
+  }
+  if (order.discountAmount) lines.push('', 'الخصم: - ' + money(order.discountAmount));
+  const fee = order.shippingFee ? money(order.shippingFee) + (order.shippingZone && order.shippingZone.eta ? ' (' + order.shippingZone.eta + ')' : '') : 'بدون';
+  lines.push('الشحن: ' + fee);
+  lines.push('الإجمالي: ' + money(order.total));
+  lines.push('الدفع: ' + (order.paymentMethod === 'transfer' ? 'تحويل مسبق' : 'دفع عند الاستلام'));
+  if (order.notes) lines.push('ملاحظات: ' + order.notes);
+  lines.push('', 'افتحي الطلب من لوحة التحكم: /admin.html');
+  const subject = 'طلب جديد ' + order.number + ' — تسنيما';
+  await smtpSendMail(cfg, buildMail(cfg.from, cfg.to, subject, lines.join('\n')));
 }
 
 /* ------------------------------------------------------------ public api */
@@ -647,12 +835,22 @@ function rateLimit(key, max, windowMs) {
 
 const server = http.createServer(async (req, res) => {
   res._req = req;
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const p = url.pathname;
 
   try {
     if (p.startsWith('/api/')) return await handleApi(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+    if (p === '/favicon.ico') {
+      const ico = path.join(PUBLIC_DIR, 'assets', 'icon-192.png');
+      if (fs.existsSync(ico)) return send(res, 200, fs.readFileSync(ico), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+      return send(res, 404, '');
+    }
     if (p === '/robots.txt') {
       const body = 'User-agent: *\nAllow: /\n\nSitemap: ' + siteOrigin(req) + '/sitemap.xml\n';
       return send(res, 200, Buffer.from(body, 'utf8'), { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
@@ -744,7 +942,12 @@ async function handleApi(req, res, url) {
     };
     db.orders.unshift(order);
     saveDb();
-    return sendJson(res, 201, { ok: true, order: { number: order.number, id: order.id, subtotal: order.subtotal } });
+    sendJson(res, 201, { ok: true, order: { number: order.number, id: order.id, subtotal: order.subtotal } });
+    // الإشعار بعد رد الطلب، عشان أي بطء في البريد ما يعطلش العميل
+    setImmediate(() => {
+      notifyNewOrder(order).catch((e) => console.error('[order-mail] ' + (e && e.message ? e.message : e)));
+    });
+    return;
   }
 
   if (p.startsWith('/download/') && method === 'GET') {
