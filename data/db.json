@@ -1,0 +1,1413 @@
+{
+  "version": 1,
+  "owner": null,
+  "settings": {
+    "countdownTarget": "2026-12-23T00:00:00+02:00",
+    "surpriseEnabled": false,
+    "whatsapp": "",
+    "phone": "",
+    "email": "",
+    "address": "",
+    "facebook": "",
+    "youtube": "https://www.youtube.com/@tasnimaeg",
+    "instagram": "",
+    "tiktok": "",
+    "shippingMethods": []
+  },
+  "content": {
+    "heroTitle": "أهلاً بيكم في عالم تسنيما!",
+    "heroSub": "هنا كل خطوة صغيرة في رحلة التعلم تستحق احتفالاً كبيراً.",
+    "heroCta1": "اكتشفوا منتجاتنا",
+    "heroCta2": "تعالوا نكتشف عالم تسنيما",
+    "intro": "تسنيما بتعمل كتب وأنشطة تعليمية وتربوية للأطفال، وبلانرز بتنظّم بيها السنة — بمحتوى تحت إشراف متخصصين، ومش بديل عن استشارة الطبيب أو الأخصائي.",
+    "surpriseTitle": "مستعدين للمفاجأة؟ 🎁",
+    "surpriseText": "في يوم 23-12 في مفاجأة كبيرة مستنياكم من تسنيما!",
+    "surpriseDone": "وصل يوم المفاجأة! افتحوا مفاجأة تسنيما ❤️",
+    "surpriseContent": "",
+    "about": "تسنيما علامة تجارية بتعمل كتب وأنشطة تعليمية وتربوية للأطفال، وبلانرز بتنظّم بيها السنة.\n\nاسم تسنيما جاي من إن تسنيم هو الربيع اللي بيحلّي الماء في الجنة — فالبراند بييجي ويحلّي الحاجة. وعشان كده الشعار: «تسنيما… إضافة تحلي حياتك».\n\nبنشتغل على: المهارات الأولية، المهارات الاجتماعية، التخاطب، صعوبات التعلم، والأنشطة والملفات التعليمية — للأطفال العاديين وللأطفال اللي محتاجين دعم أكتر.\n\nكل محتوى تسنيما توعوي وتعليمي وتحت إشراف متخصصين، ومش بديل عن استشارة طبيب أو أخصائي لطفلك.",
+    "faq": [
+      {
+        "q": "إزاي أطلب؟",
+        "a": "اختاري المنتجات وضيفيها للسلة، وكمّلي بياناتك في صفحة إتمام الطلب. بنأكد معاكي المنتج المناسب لحالة طفلك قبل أي دفع."
+      },
+      {
+        "q": "إيه طرق الدفع؟",
+        "a": "الدفع عند الاستلام، أو تحويل مسبق لو حابة. بنأكدلك إجمالي المنتج والشحن قبل التنفيذ."
+      },
+      {
+        "q": "الشحن بيوصل فين وبكام؟",
+        "a": "بنشحن لكل محافظات مصر. تكلفة الشحن بتتحسب حسب المحافظة وبتتعرف قبل تأكيد الطلب."
+      },
+      {
+        "q": "مدة التوصيل قد إيه؟",
+        "a": "مدة التوصيل تقديرية حسب شركة الشحن والمحافظة، وهنبعتلك رقم التتبع أول ما الطلب يخرج."
+      },
+      {
+        "q": "ينفع أستبدل أو أرجّع؟",
+        "a": "من حقك تعايني المنتج عند الاستلام. لو فيه عيب صناعة أو المنتج مش اللي طلبتيه، ارفضي الاستلام في نفس اللحظة وهنبعتلك البديل الصح على حسابنا. بعد قبول الاستلام وإتمام المعاينة مفيش استرجاع، باستثناء عيوب الصناعة الخفية اللي تظهر مع أول استخدام بتستبدل خلال ١٤ يوم."
+      },
+      {
+        "q": "المنتجات الرقمية بتوصل إزاي؟",
+        "a": "الملف الرقمي بيتبعت بعد تأكيد الدفع، وبيبقى بلينك مخصص لطلبك — مش متاح للتحميل قبل تأكيد الدفع."
+      },
+      {
+        "q": "الطلب بيتلغي إمتى؟",
+        "a": "الطلب بيتلغي تلقائيًا لو مردتيش على رسالة التأكيد خلال ٤٨ ساعة."
+      }
+    ],
+    "privacy": "بنستخدم بياناتك — الاسم والرقم والعنوان وحالة الطفل — بس لتنفيذ طلبك وخدمتك، ومش بتتشارك مع أي طرف خارج فريق تسنيما.\n\nمش بننشر صور الأطفال أو أسمائهم إلا بموافقة كتابية من الأم.\n\nلو عايزة تعرفي إيه البيانات المسجلة عندنا أو تطلبي تعديلها، كلّمينا من صفحة التواصل.",
+    "returns": "من حقك تعايني المنتج عند الاستلام: افحصي المنتج قدام المندوب قبل الدفع والاستلام.\n\nلو فيه عيب صناعة أو المنتج غير اللي طلبتيه، ارفضي الاستلام في نفس اللحظة وهنبعتلك البديل الصح على حسابنا.\n\nبعد قبول الاستلام وإتمام المعاينة لا يوجد استرجاع أو استبدال.\n\nاستثناء: عيوب الصناعة الخفية التي لا تظهر إلا مع أول استخدام تُستبدل خلال ١٤ يومًا من الاستلام.",
+    "shipping": "بنشحن لكل محافظات مصر، وتكلفة الشحن بتتحسب حسب المحافظة وبتتعرف قبل تأكيد الطلب.\n\nمدة التوصيل تقديرية حسب شركة الشحن والمحافظة، وهنبعتلك رقم التتبع أول ما الطلب يخرج.\n\nالطلب بيتلغي تلقائيًا لو مردتيش على رسالة التأكيد خلال ٤٨ ساعة.",
+    "contactNote": "أي سؤال عن منتج أو طلب، إحنا هنا. بنرد على الرسائل في أسرع وقت.",
+    "worlds": [
+      {
+        "icon": "book",
+        "name": "عالم المهارات",
+        "desc": "قراءة وكتابة وحساب"
+      },
+      {
+        "icon": "speech",
+        "name": "عالم التخاطب",
+        "desc": "لغة وتواصل"
+      },
+      {
+        "icon": "brain",
+        "name": "عالم التعلم",
+        "desc": "تركيز وانتباه"
+      },
+      {
+        "icon": "palette",
+        "name": "عالم الأنشطة",
+        "desc": "تلوين وألعاب"
+      },
+      {
+        "icon": "calendar",
+        "name": "عالم البلانرز",
+        "desc": "تنظيم السنة"
+      },
+      {
+        "icon": "gift",
+        "name": "عالم المفاجآت",
+        "desc": "حاجات مستنياكم"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "skills",
+      "name": "كتب المهارات الأولية",
+      "icon": "book",
+      "order": 1,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "social",
+      "name": "المهارات الاجتماعية",
+      "icon": "heart",
+      "order": 2,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "speech",
+      "name": "منتجات التخاطب",
+      "icon": "speech",
+      "order": 3,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "learning",
+      "name": "صعوبات التعلم",
+      "icon": "brain",
+      "order": 4,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "syndromes",
+      "name": "كتب وأنشطة المتلازمات والإعاقات",
+      "icon": "sparkle",
+      "order": 5,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "activities",
+      "name": "الأنشطة والملفات التعليمية",
+      "icon": "palette",
+      "order": 6,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "stories",
+      "name": "قصص الأنبياء",
+      "icon": "moon",
+      "order": 7,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "planner-new",
+      "name": "بلانر السنة الجديدة",
+      "icon": "calendar",
+      "order": 8,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "planner-ramadan",
+      "name": "بلانر رمضان",
+      "icon": "moon",
+      "order": 9,
+      "kind": "subject",
+      "published": true
+    },
+    {
+      "id": "digital",
+      "name": "المنتجات الرقمية",
+      "icon": "sparkle",
+      "order": 10,
+      "kind": "format",
+      "filter": "digital",
+      "published": true
+    },
+    {
+      "id": "printed",
+      "name": "المنتجات المطبوعة",
+      "icon": "book",
+      "order": 11,
+      "kind": "format",
+      "filter": "printed",
+      "published": true
+    }
+  ],
+  "products": [
+    {
+      "id": "p001",
+      "name": "حكايات النور — النبي محمد",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — النبي محمد.",
+      "description": "قصة حكايات النور — النبي محمد بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1mjaRDAvYyYY1vzsh3TzeCZkYFBZX9Q2i.jpg",
+      "featured": false,
+      "published": true,
+      "order": 1,
+      "sourceFile": "حكايات النور - النبي محمد.pdf",
+      "sourceId": "1mjaRDAvYyYY1vzsh3TzeCZkYFBZX9Q2i",
+      "createdAt": "2026-12-07T21:48:06.383Z"
+    },
+    {
+      "id": "p002",
+      "name": "حكايات النور — شعيب",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — شعيب.",
+      "description": "قصة حكايات النور — شعيب بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1X0qVyutmPILi8347aHS4xTrfd3jmE5-f.jpg",
+      "featured": false,
+      "published": true,
+      "order": 2,
+      "sourceFile": "حكايات النور - شعيب.pdf",
+      "sourceId": "1X0qVyutmPILi8347aHS4xTrfd3jmE5-f",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p003",
+      "name": "حكايات النور — لوط",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — لوط.",
+      "description": "قصة حكايات النور — لوط بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1c5XfaP2_Wd93JUzQk66MQka3HRWLst5n.jpg",
+      "featured": false,
+      "published": true,
+      "order": 3,
+      "sourceFile": "حكايات النور - لوط.pdf",
+      "sourceId": "1c5XfaP2_Wd93JUzQk66MQka3HRWLst5n",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p004",
+      "name": "حكايات النور — هود",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — هود.",
+      "description": "قصة حكايات النور — هود بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1rcgnXrXgngzct3xFaumxuFWxKZJvlT45.jpg",
+      "featured": false,
+      "published": true,
+      "order": 4,
+      "sourceFile": "حكايات النور - هود.pdf",
+      "sourceId": "1rcgnXrXgngzct3xFaumxuFWxKZJvlT45",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p005",
+      "name": "حكايات النور — إسماعيل ويعقوب",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — إسماعيل ويعقوب.",
+      "description": "قصة حكايات النور — إسماعيل ويعقوب بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1oCP164FScyYGHsfclmnP_Rx2rVsm6D5f.jpg",
+      "featured": false,
+      "published": true,
+      "order": 5,
+      "sourceFile": "حكايات النور - إسماعيل ويعقوب.pdf",
+      "sourceId": "1oCP164FScyYGHsfclmnP_Rx2rVsm6D5f",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p006",
+      "name": "حكايات النور — عيسى",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 13,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — عيسى.",
+      "description": "قصة حكايات النور — عيسى بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1tqg2RllRVxpRvXKkmcJxbIS1T5McDzs6.jpg",
+      "featured": false,
+      "published": true,
+      "order": 6,
+      "sourceFile": "حكايات النور - عيسى.pdf",
+      "sourceId": "1tqg2RllRVxpRvXKkmcJxbIS1T5McDzs6",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p007",
+      "name": "حكايات النور — زكريا ويحيى",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — زكريا ويحيى.",
+      "description": "قصة حكايات النور — زكريا ويحيى بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1OrtXcSbnrCCoQ9P4xi_gVjdySitP-iMo.jpg",
+      "featured": false,
+      "published": true,
+      "order": 7,
+      "sourceFile": "حكايات النور - زكريا ويحيى.pdf",
+      "sourceId": "1OrtXcSbnrCCoQ9P4xi_gVjdySitP-iMo",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p008",
+      "name": "حكايات النور — داود",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — داود.",
+      "description": "قصة حكايات النور — داود بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1Qceyz8Pl8YRbR7kGOLJRzW1D7ObCqDOh.jpg",
+      "featured": false,
+      "published": true,
+      "order": 8,
+      "sourceFile": "حكايات النور - داود.pdf",
+      "sourceId": "1Qceyz8Pl8YRbR7kGOLJRzW1D7ObCqDOh",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p009",
+      "name": "حكايات النور — صالح",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 11,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — صالح.",
+      "description": "قصة حكايات النور — صالح بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/10tVtOYptCDkYT7BFf4be9TT6SlJTCamy.jpg",
+      "featured": false,
+      "published": true,
+      "order": 9,
+      "sourceFile": "حكايات النور - صالح.pdf",
+      "sourceId": "10tVtOYptCDkYT7BFf4be9TT6SlJTCamy",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p010",
+      "name": "حكايات النور — أيوب",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 13,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — أيوب.",
+      "description": "قصة حكايات النور — أيوب بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1bnAdoDcxn52eAgNnx0yjxfeH6h4yPtc4.jpg",
+      "featured": false,
+      "published": true,
+      "order": 10,
+      "sourceFile": "حكايات النور - أيوب.pdf",
+      "sourceId": "1bnAdoDcxn52eAgNnx0yjxfeH6h4yPtc4",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p011",
+      "name": "حكايات النور — سليمان عليه السلام",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — سليمان عليه السلام.",
+      "description": "قصة حكايات النور — سليمان عليه السلام بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1g98papz5_lANyzPXNCreaD9OCj8vCBNh.jpg",
+      "featured": false,
+      "published": true,
+      "order": 11,
+      "sourceFile": "حكايات النور - سليمان عليه السلام.pdf",
+      "sourceId": "1g98papz5_lANyzPXNCreaD9OCj8vCBNh",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p012",
+      "name": "حكايات النور — قصة يونس",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 13,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة يونس.",
+      "description": "قصة حكايات النور — قصة يونس بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1TSUlXr3AZAFvXq6PuOqWzEimyuMWOGpC.jpg",
+      "featured": false,
+      "published": true,
+      "order": 12,
+      "sourceFile": "حكايات النور - قصة يونس - PDF.pdf",
+      "sourceId": "1TSUlXr3AZAFvXq6PuOqWzEimyuMWOGpC",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p013",
+      "name": "حكايات النور — قصة موسى",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 14,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة موسى.",
+      "description": "قصة حكايات النور — قصة موسى بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1IIOp0na-ebVBy76d_J11zWWrT_AkeuV2.jpg",
+      "featured": false,
+      "published": true,
+      "order": 13,
+      "sourceFile": "حكايات النور - قصة موسى - PDF.pdf",
+      "sourceId": "1IIOp0na-ebVBy76d_J11zWWrT_AkeuV2",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p014",
+      "name": "حكايات النور — قصة إبراهيم",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 13,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة إبراهيم.",
+      "description": "قصة حكايات النور — قصة إبراهيم بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1PdVDtqAn8hl9NEXD-XNYcH-szAgVFCYY.jpg",
+      "featured": false,
+      "published": true,
+      "order": 14,
+      "sourceFile": "حكايات النور - قصة إبراهيم - PDF.pdf",
+      "sourceId": "1PdVDtqAn8hl9NEXD-XNYcH-szAgVFCYY",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p015",
+      "name": "حكايات النور — قصة يوسف",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 13,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة يوسف.",
+      "description": "قصة حكايات النور — قصة يوسف بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/15iiRGM7OQXmU_AgHKfXAPWAyi_WrkTdn.jpg",
+      "featured": false,
+      "published": true,
+      "order": 15,
+      "sourceFile": "حكايات النور - قصة يوسف - PDF.pdf",
+      "sourceId": "15iiRGM7OQXmU_AgHKfXAPWAyi_WrkTdn",
+      "createdAt": "2026-12-07T21:48:06.384Z"
+    },
+    {
+      "id": "p016",
+      "name": "حكايات النور — قصة نوح",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 16,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة نوح.",
+      "description": "قصة حكايات النور — قصة نوح بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1t1qKjYLQOUa7QlGIbmfG_0m00Wo0plAg.jpg",
+      "featured": false,
+      "published": true,
+      "order": 16,
+      "sourceFile": "حكايات النور - قصة نوح - PDF.pdf",
+      "sourceId": "1t1qKjYLQOUa7QlGIbmfG_0m00Wo0plAg",
+      "createdAt": "2026-12-07T21:48:06.385Z"
+    },
+    {
+      "id": "p017",
+      "name": "حكايات النور — قصة آدم",
+      "category": "stories",
+      "type": "both",
+      "price": null,
+      "pages": 15,
+      "age": "",
+      "short": "من سلسلة «حكايات النور» — حكايات النور — قصة آدم.",
+      "description": "قصة حكايات النور — قصة آدم بأسلوب مبسط للأطفال، من سلسلة «حكايات النور» — بدون رسم للوجوه.",
+      "goals": [
+        "قصة من قصص الأنبياء",
+        "أسلوب مبسط للأطفال"
+      ],
+      "image": "/assets/covers/1LpqC7atVxdDolWS9KILPwgHKzUEVD_1J.jpg",
+      "featured": true,
+      "published": true,
+      "order": 17,
+      "sourceFile": "حكايات النور - قصة آدم - PDF.pdf",
+      "sourceId": "1LpqC7atVxdDolWS9KILPwgHKzUEVD_1J",
+      "createdAt": "2026-12-07T21:48:06.385Z"
+    },
+    {
+      "id": "p018",
+      "name": "مختبر تسنيما الصغير — لوّن وفكّر: رحلة في الطبيعة (٧ إلى ٩) (نسخة محسّنة)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 39,
+      "age": "٧ إلى ٩ سنوات",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1Pblu6XQbySQFVdWaeqNd0DFOz-0NCG_S.jpg",
+      "featured": false,
+      "published": true,
+      "order": 18,
+      "sourceFile": "مختبر تسنيما الصغير - لوّن وفكّر: رحلة في الطبيعة (٧ إلى ٩) - نسخة محسّنة v2.pdf",
+      "sourceId": "1Pblu6XQbySQFVdWaeqNd0DFOz-0NCG_S",
+      "createdAt": "2026-12-07T21:48:06.385Z"
+    },
+    {
+      "id": "p019",
+      "name": "مختبر تسنيما الصغير — لوّن واكتشف: عالمي الصغير (٤ إلى ٦) (نسخة محسّنة)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 28,
+      "age": "٤ إلى ٦ سنوات",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1xUDixtujOWnJqboTDACIvivgTfnMGial.jpg",
+      "featured": true,
+      "published": true,
+      "order": 19,
+      "sourceFile": "مختبر تسنيما الصغير - لوّن واكتشف: عالمي الصغير (٤ إلى ٦) - نسخة محسّنة v2.pdf",
+      "sourceId": "1xUDixtujOWnJqboTDACIvivgTfnMGial",
+      "createdAt": "2026-12-07T21:48:06.385Z"
+    },
+    {
+      "id": "p020",
+      "name": "مختبر تسنيما الصغير — عالِم المستقبل (١٠ إلى ١٢)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 30,
+      "age": "١٠ إلى ١٢ سنة",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1knZN-KYGmttX2hn_xmi4ynuxFnU9pUDA.jpg",
+      "featured": false,
+      "published": true,
+      "order": 20,
+      "sourceFile": "مختبر تسنيما الصغير - عالِم المستقبل (١٠ إلى ١٢).pdf",
+      "sourceId": "1knZN-KYGmttX2hn_xmi4ynuxFnU9pUDA",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p021",
+      "name": "مختبر تسنيما الصغير — لوّن وحلّ: أسرار الكون (١٠ إلى ١٢)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 28,
+      "age": "١٠ إلى ١٢ سنة",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1uUNcMGTrVGdOqe5So3PwZue4NcgWEDiC.jpg",
+      "featured": false,
+      "published": true,
+      "order": 21,
+      "sourceFile": "مختبر تسنيما الصغير - لوّن وحلّ: أسرار الكون (١٠ إلى ١٢).pdf",
+      "sourceId": "1uUNcMGTrVGdOqe5So3PwZue4NcgWEDiC",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p022",
+      "name": "مختبر تسنيما الصغير — مختبر البيت (٧ إلى ٩)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 40,
+      "age": "٧ إلى ٩ سنوات",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1tW1TTIOLSxU9nunwUYAiyd9KiX9zqDVe.jpg",
+      "featured": false,
+      "published": true,
+      "order": 22,
+      "sourceFile": "مختبر تسنيما الصغير - مختبر البيت (٧ إلى ٩).pdf",
+      "sourceId": "1tW1TTIOLSxU9nunwUYAiyd9KiX9zqDVe",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p023",
+      "name": "مختبر تسنيما الصغير — المرحلة 2 — لوّن وفكّر رحلة في الطبيعة",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 39,
+      "age": "",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1HHoYiSsqAmHVrVomzxa_vJ4Ip7vhi1VS.jpg",
+      "featured": false,
+      "published": true,
+      "order": 23,
+      "sourceFile": "مختبر تسنيما الصغير - المرحلة 2 - لوّن وفكّر رحلة في الطبيعة - PDF.pdf",
+      "sourceId": "1HHoYiSsqAmHVrVomzxa_vJ4Ip7vhi1VS",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p024",
+      "name": "مختبر تسنيما الصغير — المرحلة 1 — لوّن واكتشف عالمي الصغير",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 26,
+      "age": "",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1ojmti2PBdmuXZmN7V0DAQr9SmCETmhZ2.jpg",
+      "featured": true,
+      "published": true,
+      "order": 24,
+      "sourceFile": "مختبر تسنيما الصغير - المرحلة 1 - لوّن واكتشف عالمي الصغير - PDF.pdf",
+      "sourceId": "1ojmti2PBdmuXZmN7V0DAQr9SmCETmhZ2",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p025",
+      "name": "مختبر تسنيما الصغير 2 — أنا عالم صغير (جزء 2)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 24,
+      "age": "",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/1Ni-l37YaJIOoU4HQ537-3YOVAQDAOla1.jpg",
+      "featured": false,
+      "published": true,
+      "order": 25,
+      "sourceFile": "مختبر تسنيما الصغير 2 - أنا عالم صغير (جزء 2) - PDF.pdf",
+      "sourceId": "1Ni-l37YaJIOoU4HQ537-3YOVAQDAOla1",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p026",
+      "name": "مختبر تسنيما الصغير 1 — أنا عالم صغير (جزء 1)",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 24,
+      "age": "",
+      "short": "من سلسلة «مختبر تسنيما الصغير» — أنشطة علمية وتلوين.",
+      "description": "من سلسلة «مختبر تسنيما الصغير»: أنشطة علمية للأطفال فيها تلوين وألغاز وتوصيل وعدّ، وكل نشاط بيعلّم معلومة علمية حقيقية.",
+      "goals": [
+        "مفاهيم علمية مبسطة",
+        "تلوين وأنشطة متنوعة",
+        "ملاحظة واستكشاف"
+      ],
+      "image": "/assets/covers/16tzqEW2__Uyy-5DV17vy44dmok4oMAac.jpg",
+      "featured": false,
+      "published": true,
+      "order": 26,
+      "sourceFile": "مختبر تسنيما الصغير 1 - أنا عالم صغير (جزء 1) - PDF.pdf",
+      "sourceId": "16tzqEW2__Uyy-5DV17vy44dmok4oMAac",
+      "createdAt": "2026-12-07T21:48:06.386Z"
+    },
+    {
+      "id": "p027",
+      "name": "لوّن خيالك — 20 صفحة",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 23,
+      "age": "",
+      "short": "كتيب تلوين ٢٠ صفحة.",
+      "description": "كتيب تلوين «لوّن خيالك» — ٢٠ صفحة للتلوين، بسيطة ومريحة لليد الصغيرة.",
+      "goals": [
+        "تلوين",
+        "تنمية الخيال"
+      ],
+      "image": "/assets/covers/1Yli1Pa2-WjiVMW1r8DwLB3Vm1zo1OBGW.jpg",
+      "featured": false,
+      "published": true,
+      "order": 27,
+      "sourceFile": "لوّن خيالك - 20 صفحة - PDF.pdf",
+      "sourceId": "1Yli1Pa2-WjiVMW1r8DwLB3Vm1zo1OBGW",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p028",
+      "name": "لوّن خيالك — 50 صفحة",
+      "category": "activities",
+      "type": "both",
+      "price": null,
+      "pages": 53,
+      "age": "",
+      "short": "كتيب تلوين ٥٠ صفحة.",
+      "description": "كتيب تلوين «لوّن خيالك» — ٥٠ صفحة للتلوين، بسيطة ومريحة لليد الصغيرة.",
+      "goals": [
+        "تلوين",
+        "تنمية الخيال"
+      ],
+      "image": "/assets/covers/1bQ2xB3BgvUHnNSS_tz51NIqNReMhLVFm.jpg",
+      "featured": true,
+      "published": true,
+      "order": 28,
+      "sourceFile": "لوّن خيالك - 50 صفحة - PDF.pdf",
+      "sourceId": "1bQ2xB3BgvUHnNSS_tz51NIqNReMhLVFm",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p029",
+      "name": "عينك وعقلك عند تسنيما — كتيب التركيز",
+      "category": "learning",
+      "type": "both",
+      "price": null,
+      "pages": 49,
+      "age": "",
+      "short": "كتيب التركيز «عينك وعقلك عند تسنيما».",
+      "description": "كتيب التركيز والانتباه — تدريبات بتشغّل عين الطفل وعقله مع بعض.",
+      "goals": [
+        "تركيز وانتباه",
+        "متابعة بصرية"
+      ],
+      "image": "/assets/covers/1C0HGFAw9UlFoQSNIfU-PA5bxpogHaAk7.jpg",
+      "featured": true,
+      "published": true,
+      "order": 29,
+      "sourceFile": "عينك وعقلك عند تسنيما - كتيب التركيز - PDF.pdf",
+      "sourceId": "1C0HGFAw9UlFoQSNIfU-PA5bxpogHaAk7",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p030",
+      "name": "شنطة القوى السحرية",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 36,
+      "age": "٤ إلى ٨ سنوات",
+      "short": "كتاب أنشطة «شنطة القوى السحرية» — ٦ قوى.",
+      "description": "كتاب أنشطة فيه ٦ محطات، كل محطة فيها قصة ونشاط وركن للأهل وشهادة في الآخر.",
+      "goals": [
+        "مهارات نفسية واجتماعية",
+        "أنشطة مع الأهل"
+      ],
+      "image": "/assets/covers/1DYAgpi3d_mzWei9emFwbQ4Ed9QLbxfIQ.jpg",
+      "featured": true,
+      "published": true,
+      "order": 30,
+      "sourceFile": "شنطة القوى السحرية - PDF.pdf",
+      "sourceId": "1DYAgpi3d_mzWei9emFwbQ4Ed9QLbxfIQ",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p031",
+      "name": "ضيوف قلبي — حَزنان والمطر",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 18,
+      "age": "",
+      "short": "من سلسلة «ضيوف قلبي» — ضيوف قلبي — حَزنان والمطر.",
+      "description": "قصة من سلسلة «ضيوف قلبي» بتتعامل مع المشاعر: ضيوف قلبي — حَزنان والمطر. القصة بتفتح حوار بين الطفل وأهله عن الإحساس اللي جواه.",
+      "goals": [
+        "فهم المشاعر وتسميتها",
+        "حوار بين الطفل وأهله"
+      ],
+      "image": "/assets/covers/1iQtg8IH6EHoh6HgNX3zCQU7DZb0THWgw.jpg",
+      "featured": false,
+      "published": true,
+      "order": 31,
+      "sourceFile": "ضيوف قلبي - حَزنان والمطر.pdf",
+      "sourceId": "1iQtg8IH6EHoh6HgNX3zCQU7DZb0THWgw",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p032",
+      "name": "ضيوف قلبي — عَنيد والجبل",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 18,
+      "age": "",
+      "short": "من سلسلة «ضيوف قلبي» — ضيوف قلبي — عَنيد والجبل.",
+      "description": "قصة من سلسلة «ضيوف قلبي» بتتعامل مع المشاعر: ضيوف قلبي — عَنيد والجبل. القصة بتفتح حوار بين الطفل وأهله عن الإحساس اللي جواه.",
+      "goals": [
+        "فهم المشاعر وتسميتها",
+        "حوار بين الطفل وأهله"
+      ],
+      "image": "/assets/covers/1L5dbjDYuKUWjF2QQU8UtkWKYvxiS4SNp.jpg",
+      "featured": false,
+      "published": true,
+      "order": 32,
+      "sourceFile": "ضيوف قلبي - عَنيد والجبل.pdf",
+      "sourceId": "1L5dbjDYuKUWjF2QQU8UtkWKYvxiS4SNp",
+      "createdAt": "2026-12-07T21:48:06.387Z"
+    },
+    {
+      "id": "p033",
+      "name": "ضيوف قلبي — ظِلّوله تحت السرير",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 18,
+      "age": "",
+      "short": "من سلسلة «ضيوف قلبي» — ضيوف قلبي — ظِلّوله تحت السرير.",
+      "description": "قصة من سلسلة «ضيوف قلبي» بتتعامل مع المشاعر: ضيوف قلبي — ظِلّوله تحت السرير. القصة بتفتح حوار بين الطفل وأهله عن الإحساس اللي جواه.",
+      "goals": [
+        "فهم المشاعر وتسميتها",
+        "حوار بين الطفل وأهله"
+      ],
+      "image": "/assets/covers/1EGn_gGGJWhZj2Cv_3Jf4StuHKCE1mZUj.jpg",
+      "featured": false,
+      "published": true,
+      "order": 33,
+      "sourceFile": "ضيوف قلبي - ظِلّوله تحت السرير.pdf",
+      "sourceId": "1EGn_gGGJWhZj2Cv_3Jf4StuHKCE1mZUj",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p034",
+      "name": "ضيوف قلبي — غيّور وأخوه الجديد",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 18,
+      "age": "",
+      "short": "من سلسلة «ضيوف قلبي» — ضيوف قلبي — غيّور وأخوه الجديد.",
+      "description": "قصة من سلسلة «ضيوف قلبي» بتتعامل مع المشاعر: ضيوف قلبي — غيّور وأخوه الجديد. القصة بتفتح حوار بين الطفل وأهله عن الإحساس اللي جواه.",
+      "goals": [
+        "فهم المشاعر وتسميتها",
+        "حوار بين الطفل وأهله"
+      ],
+      "image": "/assets/covers/1LrDR15CLvUGMSb7iVq6OZrngzi2Br2Yu.jpg",
+      "featured": false,
+      "published": true,
+      "order": 34,
+      "sourceFile": "ضيوف قلبي - غيّور وأخوه الجديد.pdf",
+      "sourceId": "1LrDR15CLvUGMSb7iVq6OZrngzi2Br2Yu",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p035",
+      "name": "ضيوف قلبي — غيمة خجولة",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 18,
+      "age": "",
+      "short": "من سلسلة «ضيوف قلبي» — ضيوف قلبي — غيمة خجولة.",
+      "description": "قصة من سلسلة «ضيوف قلبي» بتتعامل مع المشاعر: ضيوف قلبي — غيمة خجولة. القصة بتفتح حوار بين الطفل وأهله عن الإحساس اللي جواه.",
+      "goals": [
+        "فهم المشاعر وتسميتها",
+        "حوار بين الطفل وأهله"
+      ],
+      "image": "/assets/covers/1ilUOfCE65wCFDbfBJdyKCSPwJ0DN3ikR.jpg",
+      "featured": true,
+      "published": true,
+      "order": 35,
+      "sourceFile": "ضيوف قلبي - غيمة خجولة.pdf",
+      "sourceId": "1ilUOfCE65wCFDbfBJdyKCSPwJ0DN3ikR",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p036",
+      "name": "قلب صغير شخصية كبيرة",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 54,
+      "age": "٣ إلى ٧ سنوات",
+      "short": "كتاب أنشطة المهارات النفسية والاجتماعية للأطفال ٣–٧ سنوات.",
+      "description": "كتاب أنشطة المهارات النفسية والاجتماعية للأطفال من ٣ إلى ٧ سنوات. توال وصحابه بيرافقوا الطفل وهو بيفهم مشاعره، ويكون طيب، ويحافظ على نفسه — بقراءة ولعب وتلوين ورسم، من غير إجابات غلط. مش وسيلة تشخيص أو علاج.",
+      "goals": [
+        "فهم المشاعر",
+        "الطيبة والتعامل مع الآخرين",
+        "حماية النفس"
+      ],
+      "image": "/assets/covers/1yEJWYhCyvwtP9SiYlQiSWVa_PgHL8-aH.jpg",
+      "featured": true,
+      "published": true,
+      "order": 36,
+      "sourceFile": "قلب صغير شخصية كبيرة - PDF.pdf",
+      "sourceId": "1yEJWYhCyvwtP9SiYlQiSWVa_PgHL8-aH",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p037",
+      "name": "بركون ضيف البيت",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 20,
+      "age": "",
+      "short": "قصة «بُركون ضيف البيت».",
+      "description": "قصة «بُركون ضيف البيت» — حكاية عن ضيف جديد في البيت ورد فعل الطفل عليه.",
+      "goals": [
+        "قصة مصورة",
+        "حوار عن المشاعر"
+      ],
+      "image": "/assets/covers/1yx0_gMh1VhfV4PI8YBUsRn8QFxQAgD1-.jpg",
+      "featured": false,
+      "published": true,
+      "order": 37,
+      "sourceFile": "بركون ضيف البيت - PDF.pdf",
+      "sourceId": "1yx0_gMh1VhfV4PI8YBUsRn8QFxQAgD1-",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p038",
+      "name": "مهارات المشاعر الاجتماعية (SEL) — كتاب كامل",
+      "category": "social",
+      "type": "both",
+      "price": null,
+      "pages": 54,
+      "age": "٣ إلى ٧ سنوات",
+      "short": "كتاب أنشطة المهارات النفسية والاجتماعية (SEL).",
+      "description": "كتاب أنشطة المهارات النفسية والاجتماعية للأطفال من ٣ إلى ٧ سنوات، بنفس عالم «قلب صغير»: توال وصحابه، وقراءة ولعب وتلوين وحوار مع شخص كبير. مش وسيلة تشخيص أو علاج.",
+      "goals": [
+        "مهارات اجتماعية",
+        "وعي بالمشاعر",
+        "حوار أسري"
+      ],
+      "image": "/assets/covers/1UYTX9HjwsXWcdRCqIzfGEKR-cVblMsrz.jpg",
+      "featured": false,
+      "published": true,
+      "order": 38,
+      "sourceFile": "مهارات المشاعر الاجتماعية (SEL) - كتاب كامل - PDF.pdf",
+      "sourceId": "1UYTX9HjwsXWcdRCqIzfGEKR-cVblMsrz",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p039",
+      "name": "كتيب الإدراك الزمني — أنا وصديق الوقت",
+      "category": "learning",
+      "type": "both",
+      "price": null,
+      "pages": 27,
+      "age": "٤ إلى ٨ سنوات",
+      "short": "كتيب الإدراك الزمني «أنا وصديق الوقت».",
+      "description": "كتيب الإدراك الزمني للأطفال من ٤ إلى ٨ سنوات — مفاهيم الوقت والترتيب بأسلوب مبسط.",
+      "goals": [
+        "إدراك الوقت",
+        "ترتيب الأحداث"
+      ],
+      "image": "/assets/covers/1gfyXojcDAN0DH5uobVI3hkPfqARSpsY8.jpg",
+      "featured": false,
+      "published": true,
+      "order": 39,
+      "sourceFile": "كتيب الإدراك الزمني - أنا وصديق الوقت.pdf",
+      "sourceId": "1gfyXojcDAN0DH5uobVI3hkPfqARSpsY8",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p040",
+      "name": "تنمية مهارات — الجزء 1 (الأساسي)",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 63,
+      "age": "",
+      "short": "كتيب تنمية مهارات.",
+      "description": "كتيب تنمية المهارات — أنشطة متنوعة لتنمية مهارات الطفل الأساسية.",
+      "goals": [
+        "مهارات أساسية",
+        "أنشطة متنوعة"
+      ],
+      "image": "/assets/covers/1aL3OwOM11MIEwwSr8M91s__08C7qUi9i.jpg",
+      "featured": false,
+      "published": true,
+      "order": 40,
+      "sourceFile": "تنمية مهارات - الجزء 1 (الأساسي) - PDF.pdf",
+      "sourceId": "1aL3OwOM11MIEwwSr8M91s__08C7qUi9i",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p041",
+      "name": "تنمية مهارات — الجزء 2",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 33,
+      "age": "",
+      "short": "كتيب تنمية مهارات.",
+      "description": "كتيب تنمية المهارات — أنشطة متنوعة لتنمية مهارات الطفل الأساسية.",
+      "goals": [
+        "مهارات أساسية",
+        "أنشطة متنوعة"
+      ],
+      "image": "/assets/covers/1vEaX-5IQNQsV6NmP4k7DfxgWLouLYgsu.jpg",
+      "featured": false,
+      "published": true,
+      "order": 41,
+      "sourceFile": "تنمية مهارات - الجزء 2 - PDF.pdf",
+      "sourceId": "1vEaX-5IQNQsV6NmP4k7DfxgWLouLYgsu",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p042",
+      "name": "تنمية مهارات — الجزء 3",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 33,
+      "age": "",
+      "short": "كتيب تنمية مهارات.",
+      "description": "كتيب تنمية المهارات — أنشطة متنوعة لتنمية مهارات الطفل الأساسية.",
+      "goals": [
+        "مهارات أساسية",
+        "أنشطة متنوعة"
+      ],
+      "image": "/assets/covers/17c5UATtr0vlz46ImUQ9ufCEyjVsPrsTm.jpg",
+      "featured": false,
+      "published": true,
+      "order": 42,
+      "sourceFile": "تنمية مهارات - الجزء 3 - PDF.pdf",
+      "sourceId": "17c5UATtr0vlz46ImUQ9ufCEyjVsPrsTm",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p043",
+      "name": "ماث — الجزء 2",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 54,
+      "age": "",
+      "short": "كتيب تدريبات ماث.",
+      "description": "كتيب تدريبات في الحساب — أرقام وعدّ وعمليات بأسلوب مبسط.",
+      "goals": [
+        "أرقام وعدّ",
+        "عمليات حسابية"
+      ],
+      "image": "/assets/covers/1rOaZ_nsONeSY7-CKeMA0PuYKbN2ORoQ-.jpg",
+      "featured": false,
+      "published": true,
+      "order": 43,
+      "sourceFile": "ماث - الجزء 2 - PDF.pdf",
+      "sourceId": "1rOaZ_nsONeSY7-CKeMA0PuYKbN2ORoQ-",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p044",
+      "name": "ماث — الجزء 1 (الأساسي)",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 83,
+      "age": "",
+      "short": "كتيب تدريبات ماث.",
+      "description": "كتيب تدريبات في الحساب — أرقام وعدّ وعمليات بأسلوب مبسط.",
+      "goals": [
+        "أرقام وعدّ",
+        "عمليات حسابية"
+      ],
+      "image": "/assets/covers/1T3Aem3IgcYHqO-hA9j6m3yUmg_He-B4l.jpg",
+      "featured": false,
+      "published": true,
+      "order": 44,
+      "sourceFile": "ماث - الجزء 1 (الأساسي) - PDF.pdf",
+      "sourceId": "1T3Aem3IgcYHqO-hA9j6m3yUmg_He-B4l",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p045",
+      "name": "ماث — الجزء 3",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 46,
+      "age": "",
+      "short": "كتيب تدريبات ماث.",
+      "description": "كتيب تدريبات في الحساب — أرقام وعدّ وعمليات بأسلوب مبسط.",
+      "goals": [
+        "أرقام وعدّ",
+        "عمليات حسابية"
+      ],
+      "image": "/assets/covers/1BfQkQvCCcNDWi5DEkLT094YcYyFcHCxB.jpg",
+      "featured": false,
+      "published": true,
+      "order": 45,
+      "sourceFile": "ماث - الجزء 3 - PDF.pdf",
+      "sourceId": "1BfQkQvCCcNDWi5DEkLT094YcYyFcHCxB",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p046",
+      "name": "إنجلش — الجزء 1 (الأساسي)",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 77,
+      "age": "",
+      "short": "كتيب تدريبات إنجليزي.",
+      "description": "كتيب تدريبات في اللغة الإنجليزية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف إنجليزي",
+        "كلمات وتدريبات"
+      ],
+      "image": "/assets/covers/1bacLsA2u2oOXlmuLp7db0B_R3M1LTUll.jpg",
+      "featured": false,
+      "published": true,
+      "order": 46,
+      "sourceFile": "إنجلش - الجزء 1 (الأساسي) - PDF.pdf",
+      "sourceId": "1bacLsA2u2oOXlmuLp7db0B_R3M1LTUll",
+      "createdAt": "2026-12-07T21:48:06.388Z"
+    },
+    {
+      "id": "p047",
+      "name": "إنجلش — الجزء 2",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 40,
+      "age": "",
+      "short": "كتيب تدريبات إنجليزي.",
+      "description": "كتيب تدريبات في اللغة الإنجليزية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف إنجليزي",
+        "كلمات وتدريبات"
+      ],
+      "image": "/assets/covers/1VonooaMcQNL8QntTOrK4eV6QKjcBIyFt.jpg",
+      "featured": false,
+      "published": true,
+      "order": 47,
+      "sourceFile": "إنجلش - الجزء 2 - PDF.pdf",
+      "sourceId": "1VonooaMcQNL8QntTOrK4eV6QKjcBIyFt",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p048",
+      "name": "إنجلش — الجزء 3",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 49,
+      "age": "",
+      "short": "كتيب تدريبات إنجليزي.",
+      "description": "كتيب تدريبات في اللغة الإنجليزية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف إنجليزي",
+        "كلمات وتدريبات"
+      ],
+      "image": "/assets/covers/1mQdKl5moO8QpXQzBa8rUxBeEz4TfeaRa.jpg",
+      "featured": false,
+      "published": true,
+      "order": 48,
+      "sourceFile": "إنجلش - الجزء 3 - PDF.pdf",
+      "sourceId": "1mQdKl5moO8QpXQzBa8rUxBeEz4TfeaRa",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p049",
+      "name": "عربي — الجزء 2",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 50,
+      "age": "",
+      "short": "كتيب تدريبات عربي.",
+      "description": "كتيب تدريبات في اللغة العربية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف وكلمات",
+        "تدريبات كتابة"
+      ],
+      "image": "/assets/covers/1eVjSe9GhPOLgf7GHPaLKHeprWOZf0605.jpg",
+      "featured": false,
+      "published": true,
+      "order": 49,
+      "sourceFile": "عربي - الجزء 2 - PDF.pdf",
+      "sourceId": "1eVjSe9GhPOLgf7GHPaLKHeprWOZf0605",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p050",
+      "name": "عربي — الجزء 1 (الأساسي)",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 84,
+      "age": "",
+      "short": "كتيب تدريبات عربي.",
+      "description": "كتيب تدريبات في اللغة العربية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف وكلمات",
+        "تدريبات كتابة"
+      ],
+      "image": "/assets/covers/1r1B3piy9t2DAYuDV2EVfYBltb35Pbdjf.jpg",
+      "featured": true,
+      "published": true,
+      "order": 50,
+      "sourceFile": "عربي - الجزء 1 (الأساسي) - PDF.pdf",
+      "sourceId": "1r1B3piy9t2DAYuDV2EVfYBltb35Pbdjf",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p051",
+      "name": "عربي — الجزء 3",
+      "category": "skills",
+      "type": "both",
+      "price": null,
+      "pages": 41,
+      "age": "",
+      "short": "كتيب تدريبات عربي.",
+      "description": "كتيب تدريبات في اللغة العربية — حروف وكلمات وتدريبات متنوعة.",
+      "goals": [
+        "حروف وكلمات",
+        "تدريبات كتابة"
+      ],
+      "image": "/assets/covers/1nOHx3ZaBQJSDgjEbsscXyMtVyn0YL9Pv.jpg",
+      "featured": false,
+      "published": true,
+      "order": 51,
+      "sourceFile": "عربي - الجزء 3 - PDF.pdf",
+      "sourceId": "1nOHx3ZaBQJSDgjEbsscXyMtVyn0YL9Pv",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p052",
+      "name": "بلانر السنة 2027 مع المراجعة الشهرية",
+      "category": "planner-new",
+      "type": "both",
+      "price": null,
+      "pages": 92,
+      "age": "",
+      "short": "بلانر ٢٠٢٧ مع صفحة مراجعة في آخر كل شهر.",
+      "description": "بلانر «سنة على مزاجي ٢٠٢٧» — شهورك وأهدافك، وصفحة مراجعة في آخر كل شهر ترجعي لها وتعدّلي الخطة بدل ما تسيبيها. صفحات النهاية بتحتفل بالإنجازات حتى لو الهدف مكمّلش.",
+      "goals": [
+        "تنظيم السنة على شهور",
+        "مراجعة شهرية للأهداف",
+        "صفحة احتفال بالإنجازات"
+      ],
+      "image": "/assets/covers/1ZDlbhn0jjUnz5_YAC26kmr-JX0PPH7lR.jpg",
+      "featured": true,
+      "published": true,
+      "order": 52,
+      "sourceFile": "بلانر السنة 2027 مع المراجعة الشهرية",
+      "sourceId": "1ZDlbhn0jjUnz5_YAC26kmr-JX0PPH7lR",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p053",
+      "name": "بلانر رمضان 30 يوم",
+      "category": "planner-ramadan",
+      "type": "both",
+      "price": null,
+      "pages": 48,
+      "age": "",
+      "short": "بلانر ٣٠ يوم لرمضان.",
+      "description": "بلانر رمضان ٣٠ يوم — متابعة الصيام والقيام، ختمة القرآن، الأدعية، ومساحة للدعاء، والعشر الأواخر.",
+      "goals": [
+        "متابعة أيام رمضان",
+        "ختمة قرآن",
+        "أدعية ومساحة دعاء"
+      ],
+      "image": "/assets/covers/1wYalJPhhMb8_q5y60mqqb3Sx-j3m-esA.jpg",
+      "featured": true,
+      "published": true,
+      "order": 53,
+      "sourceFile": "بلانر رمضان 30 يوم",
+      "sourceId": "1wYalJPhhMb8_q5y60mqqb3Sx-j3m-esA",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p054",
+      "name": "بلانر السنة 2027",
+      "category": "planner-new",
+      "type": "both",
+      "price": null,
+      "pages": 80,
+      "age": "",
+      "short": "بلانر سنة كامل ٢٠٢٧ بتصميم تسنيما.",
+      "description": "بلانر «سنة على مزاجي ٢٠٢٧» — مساحة لاسمك وصورتك، شهورك وأهدافك، والمناسبات والأعياد متعلّمة في مكانها.",
+      "goals": [
+        "تنظيم الشهور والأهداف",
+        "متابعة المناسبات"
+      ],
+      "image": "/assets/covers/1y97WFjWmWMqtrdwjRUpi-isYdQ34VBc6.jpg",
+      "featured": false,
+      "published": true,
+      "order": 54,
+      "sourceFile": "بلانر السنة 2027",
+      "sourceId": "1y97WFjWmWMqtrdwjRUpi-isYdQ34VBc6",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    },
+    {
+      "id": "p055",
+      "name": "بلانر العروسة",
+      "category": "planner-new",
+      "type": "both",
+      "price": null,
+      "pages": 62,
+      "age": "",
+      "short": "بلانر تجهيز العروسة خطوة بخطوة.",
+      "description": "بلانر تجهيز العروسة — قوائم المشتريات والتجهيزات مقسّمة بترتيب، بمساحة لكل بند تعلّمي عليه.",
+      "goals": [
+        "ترتيب تجهيزات العروسة",
+        "قوائم قابلة للتأشير"
+      ],
+      "image": "/assets/covers/1c3252dBP9oCEDQwzd_dStKCYizkWh1d3.jpg",
+      "featured": false,
+      "published": true,
+      "order": 55,
+      "sourceFile": "بلانر العروسة",
+      "sourceId": "1c3252dBP9oCEDQwzd_dStKCYizkWh1d3",
+      "createdAt": "2026-12-07T21:48:06.389Z"
+    }
+  ],
+  "orders": []
+}

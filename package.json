@@ -1,0 +1,13 @@
+{
+  "name": "tasnima-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "متجر تسنيما - كتب وأنشطة وبلانرز",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

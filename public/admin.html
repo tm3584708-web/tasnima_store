@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم | تسنيما</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/logo.jpg">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-page="admin">
+
+<!-- شاشة الدخول -->
+<section class="login-wrap" id="authView" hidden>
+  <div class="login-card">
+    <img src="/assets/logo.jpg" alt="تسنيما">
+    <h1 id="authTitle">لوحة تحكم تسنيما</h1>
+    <p id="authSub">ادخلي بإيميلك وكلمة السر بتوعك.</p>
+
+    <form id="loginForm" hidden>
+      <div class="field"><label for="lEmail">الإيميل</label><input id="lEmail" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">كلمة السر</label><input id="lPass" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="alert alert--err" data-err hidden></div>
+      <button class="btn btn--primary btn--block" type="submit">دخول</button>
+      <div class="center" style="margin-top:12px"><button type="button" class="cart-item__rm" data-show="recoverForm">نسيتِ كلمة السر؟</button></div>
+    </form>
+
+    <form id="setupForm" hidden>
+      <div class="alert alert--ok">أول مرة: اعملي حساب المالك بإيميلك وكلمة سر تختاريها بنفسك. الحساب ده بيبقى بتاعك انتي بس.</div>
+      <div class="field"><label for="sEmail">إيميلك</label><input id="sEmail" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="sPass">كلمة السر (٨ حروف على الأقل)</label><input id="sPass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="sPass2">تأكيد كلمة السر</label><input id="sPass2" name="password2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="alert alert--err" data-err hidden></div>
+      <button class="btn btn--primary btn--block" type="submit">إنشاء الحساب</button>
+    </form>
+
+    <form id="recoverForm" hidden>
+      <div class="alert alert--ok">استخدمي كود الاستعادة اللي ظهرلك وقت إنشاء الحساب.</div>
+      <div class="field"><label for="rEmail">إيميلك</label><input id="rEmail" name="email" type="email" required></div>
+      <div class="field"><label for="rCode">كود الاستعادة</label><input id="rCode" name="code" required placeholder="XXXXXX-XXXXXX"></div>
+      <div class="field"><label for="rPass">كلمة سر جديدة</label><input id="rPass" name="password" type="password" minlength="8" required></div>
+      <div class="alert alert--err" data-err hidden></div>
+      <button class="btn btn--primary btn--block" type="submit">تغيير كلمة السر</button>
+      <div class="center" style="margin-top:12px"><button type="button" class="cart-item__rm" data-show="loginForm">رجوع للدخول</button></div>
+    </form>
+
+    <form id="inviteForm" hidden>
+      <div class="alert alert--ok">أهلاً <b id="inviteName"></b> — اختار كلمة السر بتاعتك وابدأ.</div>
+      <div class="field"><label>الإيميل</label><input id="inviteEmail" readonly></div>
+      <div class="field"><label>كلمة السر (٨ حروف على الأقل)</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="field"><label>تأكيد كلمة السر</label><input name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="alert alert--err" data-err hidden></div>
+      <button class="btn btn--primary btn--block" type="submit">دخول اللوحة</button>
+    </form>
+
+    <div id="recoveryShown" hidden>
+      <div class="recovery">
+        <b>كود الاستعادة — احفظيه في مكان آمن</b>
+        <code id="recoveryCode"></code>
+      </div>
+      <p class="form-note center">الكود ده بيظهر مرة واحدة بس. لو نسيتي كلمة السر، بيه تقدر تعملي واحدة جديدة من غير ما تحتاجي حد.</p>
+      <button class="btn btn--primary btn--block" id="recoveryDone">حفظته — يلا ندخل</button>
+    </div>
+  </div>
+</section>
+
+<!-- اللوحة -->
+<div class="admin-shell" id="dashView" hidden>
+  <aside class="admin-side">
+    <h2>لوحة تسنيما</h2>
+    <a href="#" data-tab="overview" class="on">نظرة عامة</a>
+    <a href="#" data-tab="products" data-need="products,prices,images">المنتجات</a>
+    <a href="#" data-tab="categories" data-need="products">الأقسام</a>
+    <a href="#" data-tab="orders" data-need="orders,csv">الطلبات</a>
+    <a href="#" data-tab="content" data-need="content">المحتوى والصفحات</a>
+    <a href="#" data-tab="settings" data-need="settings">الإعدادات</a>
+    <a href="#" data-tab="accounts" data-owner>الحسابات</a>
+    <a href="#" data-tab="account">الحساب</a>
+    <a href="/" target="_blank">فتح الموقع ↗</a>
+    <a href="#" id="logoutBtn">تسجيل الخروج</a>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <h1 style="font-size:1.4rem;margin:0" id="tabTitle">نظرة عامة</h1>
+      <span class="tag" id="whoami"></span>
+    </div>
+
+    <div class="admin-card" style="background:#FDF0D5;border:1px solid #E6C978">
+      <p style="margin:0;font-family:var(--head);font-size:.98rem">الاستضافة المجانية بتمسح البيانات لما الموقع ينام — اضغطي «نسخة احتياطية» بعد أي تعديل وفي آخر كل يوم.</p>
+    </div>
+
+    <!-- overview -->
+    <section data-panel="overview">
+      <div class="admin-card"><div id="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px"></div></div>
+      <div class="admin-card">
+        <h3>آخر الطلبات</h3>
+        <div id="recentOrders"></div>
+      </div>
+      <div class="admin-card">
+        <h3>حاجات محتاجة منك</h3>
+        <ul id="todoList" class="small" style="margin:0;padding-inline-start:18px"></ul>
+      </div>
+    </section>
+
+    <!-- products -->
+    <section data-panel="products" hidden>
+      <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">المنتجات</h3>
+          <button class="btn btn--primary btn--sm" id="newProduct" data-need="products">+ منتج جديد</button>
+        </div>
+        <div style="overflow:auto"><table class="table" id="productsTable"></table></div>
+      </div>
+      <div class="admin-card" data-need="prices">
+        <h3>رفع الأسعار بالجملة</h3>
+        <p class="small muted">اكتبي أو الصقي سطر لكل منتج بالشكل ده: <b>اسم المنتج = السعر</b> (أو فاصلة بينهم). المطابقة بتتم على اسم المنتج زي ما هو في القائمة.</p>
+        <div class="form-grid">
+          <div class="field field--full">
+            <label>لصق قائمة الأسعار</label>
+            <textarea id="bulkText" rows="6" placeholder="قلب صغير… شخصية كبيرة = 250&#10;بلانر السنة 2027 = 180"></textarea>
+          </div>
+          <div class="field field--full">
+            <label>أو ارفعي ملف CSV / TXT</label>
+            <input type="file" id="bulkFile" accept=".csv,.txt,text/csv,text/plain">
+            <span class="hint">أول سطر ممكن يكون عنوان (اسم المنتج، السعر) — هيتجاهله لو مش فيه رقم.</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" class="btn btn--ghost btn--sm" id="bulkPreview">معاينة المطابقة</button>
+          <button type="button" class="btn btn--primary btn--sm" id="bulkApply" disabled>تطبيق الأسعار</button>
+        </div>
+        <div id="bulkResult" style="margin-top:14px"></div>
+      </div>
+      <div class="admin-card" id="productFormCard" hidden>
+        <h3 id="productFormTitle">منتج جديد</h3>
+        <form id="productForm">
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <div class="field field--full"><label>اسم المنتج</label><input name="name" required></div>
+            <div class="field"><label>القسم</label><select name="category" id="pCat"></select></div>
+            <div class="field"><label>النوع</label><select name="type">
+              <option value="printed">مطبوع</option><option value="digital">رقمي</option><option value="both">مطبوع ورقمي</option>
+            </select></div>
+            <div class="field" data-need="prices"><label>السعر (ج.م) — سيبه فاضي لو لسه</label><input name="price" type="number" min="0" step="1" placeholder="اتركيه فاضي"></div>
+            <div class="field"><label>عدد الصفحات</label><input name="pages" type="number" min="0"></div>
+            <div class="field"><label>السن المناسب</label><input name="age" placeholder="مثال: ٣ إلى ٧ سنوات"></div>
+            <div class="field"><label>ترتيب العرض</label><input name="order" type="number" value="0"></div>
+            <div class="field field--full"><label>وصف قصير (سطر)</label><input name="short"></div>
+            <div class="field field--full"><label>الوصف الكامل</label><textarea name="description"></textarea></div>
+            <div class="field field--full"><label>المهارات / الأهداف (كل واحدة في سطر)</label><textarea name="goals"></textarea></div>
+            <div class="field field--full"><label>صورة المنتج</label>
+              <input type="file" accept="image/*" id="pImageFile" data-need="images">
+              <span class="hint">أو حطي لينك الصورة هنا:</span>
+              <input name="image" placeholder="/assets/covers/....jpg">
+              <img id="pImagePreview" alt="" style="width:90px;border-radius:10px;margin-top:8px" hidden>
+            </div>
+            <div class="field"><label>مميز في الرئيسية</label><select name="featured"><option value="false">لا</option><option value="true">نعم</option></select></div>
+            <div class="field"><label>ظاهر في الموقع</label><select name="published"><option value="true">نعم</option><option value="false">لا</option></select></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn btn--primary btn--sm" type="submit">حفظ المنتج</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="cancelProduct">إلغاء</button>
+          </div>
+          <div class="alert alert--err" data-err hidden style="margin-top:12px"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- categories -->
+    <section data-panel="categories" hidden>
+      <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">الأقسام</h3>
+          <button class="btn btn--primary btn--sm" id="newCat">+ قسم جديد</button>
+        </div>
+        <div style="overflow:auto"><table class="table" id="catsTable"></table></div>
+      </div>
+      <div class="admin-card" id="catFormCard" hidden>
+        <h3>قسم</h3>
+        <form id="catForm">
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <div class="field"><label>اسم القسم</label><input name="name" required></div>
+            <div class="field"><label>الأيقونة</label><select name="icon" id="catIcon"></select></div>
+            <div class="field"><label>ترتيب</label><input name="order" type="number" value="0"></div>
+            <div class="field"><label>نوع</label><select name="kind">
+              <option value="subject">قسم منتجات</option><option value="format">حسب النوع (مطبوع/رقمي)</option>
+            </select></div>
+            <div class="field"><label>فلتر النوع</label><select name="filter">
+              <option value="">—</option><option value="printed">مطبوع</option><option value="digital">رقمي</option>
+            </select></div>
+            <div class="field"><label>ظاهر</label><select name="published"><option value="true">نعم</option><option value="false">لا</option></select></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn btn--primary btn--sm" type="submit">حفظ</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="cancelCat">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- orders -->
+    <section data-panel="orders" hidden>
+      <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <h3 style="margin:0">الطلبات</h3>
+          <a class="btn btn--sage btn--sm" href="/api/admin/orders.csv" data-need="csv">تنزيل كل الطلبات (CSV)</a>
+        </div>
+        <div style="overflow:auto"><table class="table" id="ordersTable"></table></div>
+        <p class="form-note">الملف بيفتح في Excel، وفيه التاريخ والاسم والموبايل والمنتجات والإجمالي والحالة لكل طلب.</p>
+      </div>
+      <div class="admin-card" id="orderDetail" hidden></div>
+    </section>
+
+    <!-- content -->
+    <section data-panel="content" hidden>
+      <form id="contentForm">
+        <div class="admin-card">
+          <h3>نصوص الصفحة الرئيسية</h3>
+          <div class="form-grid">
+            <div class="field field--full"><label>العنوان الرئيسي</label><input name="heroTitle"></div>
+            <div class="field field--full"><label>النص الفرعي</label><input name="heroSub"></div>
+            <div class="field"><label>زر ١</label><input name="heroCta1"></div>
+            <div class="field"><label>زر ٢</label><input name="heroCta2"></div>
+            <div class="field field--full"><label>جملة التعريف بالبراند</label><textarea name="intro"></textarea></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>المفاجأة</h3>
+          <div class="form-grid">
+            <div class="field"><label>عنوان المفاجأة</label><input name="surpriseTitle"></div>
+            <div class="field"><label>نص قبل الميعاد</label><input name="surpriseText"></div>
+            <div class="field field--full"><label>نص بعد الميعاد</label><input name="surpriseDone"></div>
+            <div class="field field--full"><label>محتوى المفاجأة (بيظهر في يوم 23-12)</label><textarea name="surpriseContent" placeholder="اكتبي هنا اللي عايزة يظهر في يوم المفاجأة"></textarea></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>من نحن</h3>
+          <div class="field"><textarea name="about" rows="6" style="min-height:160px"></textarea></div>
+        </div>
+        <div class="admin-card">
+          <h3>الأسئلة الشائعة</h3>
+          <div id="faqEditor" style="display:grid;gap:12px"></div>
+          <button type="button" class="btn btn--ghost btn--sm" id="addFaq" style="margin-top:12px">+ سؤال</button>
+        </div>
+        <div class="admin-card">
+          <h3>السياسات</h3>
+          <div class="field"><label>سياسة الخصوصية</label><textarea name="privacy" rows="6" style="min-height:140px"></textarea></div>
+          <div class="field"><label>سياسة الاستبدال والاسترجاع</label><textarea name="returns" rows="6" style="min-height:140px"></textarea></div>
+          <div class="field"><label>سياسة الشحن والتوصيل</label><textarea name="shipping" rows="6" style="min-height:140px"></textarea></div>
+          <div class="field"><label>ملاحظة صفحة التواصل</label><input name="contactNote"></div>
+        </div>
+        <button class="btn btn--primary" type="submit">حفظ المحتوى</button>
+        <span class="tag" id="contentSaved" hidden style="margin-inline-start:10px">تم الحفظ</span>
+      </form>
+    </section>
+
+    <!-- settings -->
+    <section data-panel="settings" hidden>
+      <form id="settingsForm">
+        <div class="admin-card">
+          <h3>العد التنازلي</h3>
+          <div class="form-grid">
+            <div class="field"><label>ميعاد المفاجأة (بتوقيت القاهرة)</label><input name="countdownTarget" placeholder="2026-12-23T00:00:00+02:00"></div>
+            <div class="field"><label>إظهار محتوى المفاجأة بدري</label><select name="surpriseEnabled"><option value="false">لا — تظهر في الميعاد</option><option value="true">نعم — ظهرت الآن</option></select></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>بيانات التواصل (بتظهر في الموقع)</h3>
+          <div class="form-grid">
+            <div class="field"><label>واتساب (بصيغة دولية بدون +)</label><input name="whatsapp" placeholder="2010xxxxxxxx"></div>
+            <div class="field"><label>تليفون</label><input name="phone"></div>
+            <div class="field"><label>إيميل</label><input name="email"></div>
+            <div class="field"><label>العنوان</label><input name="address"></div>
+            <div class="field"><label>فيسبوك</label><input name="facebook" placeholder="https://facebook.com/..."></div>
+            <div class="field"><label>يوتيوب</label><input name="youtube" placeholder="https://youtube.com/@tasnimaeg"></div>
+            <div class="field"><label>إنستجرام</label><input name="instagram"></div>
+            <div class="field"><label>تيك توك</label><input name="tiktok"></div>
+          </div>
+          <p class="form-note">سيبي أي خانة فاضية لو مش عايزة تظهر في الموقع.</p>
+        </div>
+        <button class="btn btn--primary" type="submit">حفظ الإعدادات</button>
+        <span class="tag" id="settingsSaved" hidden style="margin-inline-start:10px">تم الحفظ</span>
+      </form>
+    </section>
+
+    <!-- accounts (المالك بس) -->
+    <section data-panel="accounts" hidden>
+      <div class="admin-card">
+        <h3>إضافة مدير جديد</h3>
+        <p class="small muted">المدير بيشوف من اللوحة بس اللي تسمحي له بيه، ونفس الصلاحيات محفوظة في السيرفر — يعني حتى لو حاول يفتح حاجة مش من حقه، مش هتعمل.</p>
+        <form id="staffForm">
+          <div class="form-grid">
+            <div class="field"><label>الاسم</label><input name="name" required></div>
+            <div class="field"><label>الإيميل</label><input name="email" type="email" required></div>
+            <div class="field field--full"><label>كلمة السر (اختياري)</label><input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="سيبيها فاضية لو عايزة هو يختارها بنفسه"></div>
+          </div>
+          <p class="small" style="margin:12px 0 0">الصلاحيات:</p>
+          <div id="newPerms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px"></div>
+          <button class="btn btn--primary btn--sm" type="submit" style="margin-top:14px">إضافة المدير</button>
+          <div class="alert alert--err" data-err hidden style="margin-top:12px"></div>
+        </form>
+        <div id="inviteBox" hidden style="margin-top:14px">
+          <p class="small" style="margin:0 0 6px">ابعتيله اللينك ده، وهو يفتحه ويحط كلمة السر بنفسه (صالح ٧ أيام):</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="inviteLink" readonly style="flex:1;min-width:240px;direction:ltr">
+            <button class="btn btn--ghost btn--sm" type="button" id="copyInvite">انسخي</button>
+          </div>
+        </div>
+      </div>
+      <div class="admin-card">
+        <h3>المديرين</h3>
+        <div id="staffList"></div>
+      </div>
+    </section>
+
+    <!-- account -->
+    <section data-panel="account" hidden>
+      <div class="admin-card">
+        <h3>حسابك</h3>
+        <p class="small muted">إيميل الدخول: <b id="accEmail"></b></p>
+        <form id="passForm">
+          <div class="form-grid">
+            <div class="field"><label>كلمة السر الحالية</label><input name="current" type="password" required autocomplete="current-password"></div>
+            <div class="field"><label>كلمة السر الجديدة</label><input name="next" type="password" minlength="8" required autocomplete="new-password"></div>
+          </div>
+          <button class="btn btn--primary btn--sm" type="submit" style="margin-top:12px">تغيير كلمة السر</button>
+          <div class="alert alert--ok" id="passOk" hidden style="margin-top:12px">تم تغيير كلمة السر.</div>
+        </form>
+      </div>
+      <div class="admin-card" data-need="backup">
+        <h3>نسخة احتياطية من بيانات المتجر</h3>
+        <p class="small muted">نزّلي نسخة من كل حاجة (منتجات، أسعار، طلبات، محتوى) واحفظيها عندك. على الاستضافة المجانية الملفات ممكن تتمسح مع إعادة النشر، فالنسخة دي هي أمانك — نزّليها بعد أي شغل مهم، وتقدري ترجعيها من هنا.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--sage btn--sm" href="/api/admin/backup">تنزيل نسخة احتياطية</a>
+          <label class="btn btn--ghost btn--sm" style="cursor:pointer">استرجاع نسخة<input type="file" id="restoreFile" accept="application/json,.json" hidden></label>
+        </div>
+        <p class="small" id="restoreMsg" hidden style="margin-top:10px"></p>
+      </div>
+      <div class="admin-card" data-owner>
+        <h3>كود الاستعادة</h3>
+        <p class="small muted">لو نسيتي كلمة السر، الكود اللي حفظتيه وقت إنشاء الحساب بيخليكي تعملي واحدة جديدة من صفحة الدخول. الكود بيتغير كل مرة تستخدميه.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/assets/js/admin.js" defer></script>
+</body>
+</html>
