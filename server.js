@@ -189,8 +189,29 @@ function send(res, status, body, headers) {
   res.writeHead(status, h);
   res.end(body);
 }
+function acceptsEncoding(req, enc) {
+  const ae = String((req && req.headers && req.headers['accept-encoding']) || '');
+  return new RegExp('(^|[,\\s])' + enc + '($|[,\\s;])', 'i').test(ae);
+}
 function sendJson(res, status, obj, headers) {
-  send(res, status, JSON.stringify(obj), Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}));
+  const body = Buffer.from(JSON.stringify(obj), 'utf8');
+  const h = Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {});
+  const req = res._req;
+  if (body.length > 1024 && req && !h['Content-Encoding']) {
+    if (acceptsEncoding(req, 'br')) {
+      h['Content-Encoding'] = 'br';
+      h['Vary'] = 'Accept-Encoding';
+      return send(res, status, zlib.brotliCompressSync(body, {
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length },
+      }), h);
+    }
+    if (acceptsEncoding(req, 'gzip')) {
+      h['Content-Encoding'] = 'gzip';
+      h['Vary'] = 'Accept-Encoding';
+      return send(res, status, zlib.gzipSync(body, { level: 6 }), h);
+    }
+  }
+  return send(res, status, body, h);
 }
 
 function readBody(req, limit = 1024 * 1024) {
@@ -234,7 +255,16 @@ function serveStatic(req, res, urlPath) {
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
     headers.ETag = etag;
     const accept = req.headers['accept-encoding'] || '';
-    const compressible = /text|javascript|json|svg/.test(type);
+    const compressible = /text|javascript|json|svg/.test(type) && st.size > 1024;
+    if (compressible && /\bbr\b/.test(accept)) {
+      headers['Content-Encoding'] = 'br';
+      headers['Vary'] = 'Accept-Encoding';
+      res.writeHead(200, headers);
+      fs.createReadStream(full).pipe(zlib.createBrotliCompress({
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: st.size },
+      })).pipe(res);
+      return;
+    }
     if (compressible && /\bgzip\b/.test(accept)) {
       headers['Content-Encoding'] = 'gzip';
       headers['Vary'] = 'Accept-Encoding';
@@ -339,6 +369,7 @@ function rateLimit(key, max, windowMs) {
 /* ------------------------------------------------------------------ main */
 
 const server = http.createServer(async (req, res) => {
+  res._req = req;
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const p = url.pathname;
 

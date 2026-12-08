@@ -6,6 +6,16 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => (n == null ? '—' : Number(n).toLocaleString('ar-EG') + ' ج.م');
 
+  const THUMB_RE = /^\/assets\/covers\/([^/]+)\.(?:jpe?g|png)$/i;
+  function thumbUrl(u) {
+    const m = String(u || '').match(THUMB_RE);
+    return m ? '/assets/covers/thumb/' + m[1] + '.webp' : String(u || '');
+  }
+  function thumbFallbackAttr(u) {
+    const m = String(u || '').match(THUMB_RE);
+    return m ? ' onerror="this.onerror=null;this.src=\'/assets/covers/thumb/' + m[1] + '.jpg\'"' : '';
+  }
+
   /* عناوين الأعمدة تتحول لِ labels فوق كل خلية على الموبايل */
   function labelTables(root) {
     Array.from((root || document).querySelectorAll('table.table')).forEach((table) => {
@@ -256,7 +266,7 @@
       ${rows.map((p) => {
         const cat = cats.find((c) => c.id === p.category);
         return `<tr>
-          <td><img src="${esc(p.image || '/assets/logo.jpg')}" alt=""></td>
+          <td><img src="${esc(thumbUrl(p.image || '/assets/logo.jpg'))}"${thumbFallbackAttr(p.image || '/assets/logo.jpg')} alt="" loading="lazy" decoding="async"></td>
           <td>${esc(p.name)}</td>
           <td class="small">${esc(cat ? cat.name : '—')}</td>
           <td class="small">${p.type === 'digital' ? 'رقمي' : p.type === 'both' ? 'مطبوع ورقمي' : 'مطبوع'}</td>

@@ -6,6 +6,18 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* صورة مصغّرة للشبكة (نفس النسبة والمقاس، ملف أصغر) */
+  const THUMB_RE = /^\/assets\/covers\/([^/]+)\.(?:jpe?g|png)$/i;
+  function thumbUrl(u) {
+    const s = String(u || '');
+    const m = s.match(THUMB_RE);
+    return m ? '/assets/covers/thumb/' + m[1] + '.webp' : s;
+  }
+  function thumbFallbackAttr(u) {
+    const m = String(u || '').match(THUMB_RE);
+    return m ? ' onerror="this.onerror=null;this.src=\'/assets/covers/thumb/' + m[1] + '.jpg\'"' : '';
+  }
+
   /* ---------------- state ---------------- */
   const state = { site: null, products: [], categories: [], settings: {}, content: {} };
 
@@ -136,7 +148,7 @@
       <header class="header" id="siteHeader">
         <div class="wrap header__inner">
           <a class="brand" href="/" aria-label="تسنيما - الرئيسية">
-            <img src="/assets/logo.jpg" alt="شعار تسنيما" width="52" height="52">
+            <img src="/assets/logo-sm.webp" onerror="this.onerror=null;this.src='/assets/logo-sm.jpg'" alt="شعار تسنيما" width="52" height="52" decoding="async">
           </a>
           <nav class="nav" id="mainNav">
             ${NAV.map((n) => `<a href="${n.href}" class="${path === n.href ? 'is-active' : ''}">${n.label}</a>`).join('')}
@@ -185,7 +197,7 @@
       <footer class="footer">
         <div class="wrap footer__grid">
           <div class="footer__brand">
-            <img src="/assets/logo.jpg" alt="تسنيما">
+            <img src="/assets/logo-sm.webp" onerror="this.onerror=null;this.src='/assets/logo-sm.jpg'" alt="تسنيما" width="160" height="160" loading="lazy" decoding="async">
             <p style="font-family:var(--head);font-size:1.05rem;color:#fff;margin:0 0 6px">تسنيما… إضافة تحلي حياتك</p>
             <p class="small" style="opacity:.8;margin:0">كتب وأنشطة تعليمية وتربوية للأطفال، وبلانرز بتنظيم حياتك.</p>
             ${social.length ? `<div class="footer__social">${social.map((x) => `<a href="${esc(x.href)}" target="_blank" rel="noopener" aria-label="${x.label}">${x.icon}</a>`).join('')}</div>` : ''}
@@ -232,7 +244,7 @@
     return `
       <article class="product-card reveal${delay ? ' d' + Math.min(5, delay) : ''}">
         <a class="product-card__media" href="/product.html?id=${encodeURIComponent(p.id)}" aria-label="${esc(p.name)}">
-          <img src="${esc(p.image || '/assets/logo.jpg')}" alt="${esc(p.name)}" loading="lazy" width="400" height="500">
+          <img src="${esc(thumbUrl(p.image || '/assets/logo.jpg'))}"${thumbFallbackAttr(p.image || '/assets/logo.jpg')} alt="${esc(p.name)}" loading="lazy" decoding="async" width="400" height="500">
           <span class="badge${isDigital ? ' badge--digital' : ''}">${isDigital ? 'رقمي' : p.type === 'both' ? 'مطبوع ورقمي' : 'مطبوع'}</span>
         </a>
         <div class="product-card__body">
@@ -549,7 +561,7 @@
       const subtotal = items.reduce((s, i) => s + (i.price == null ? 0 : i.price * i.qty), 0);
       host.innerHTML = items.map((i) => `
         <div class="cart-item">
-          <div class="cart-item__img"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy"></div>
+          <div class="cart-item__img"><img src="${esc(thumbUrl(i.image))}"${thumbFallbackAttr(i.image)} alt="${esc(i.name)}" loading="lazy" decoding="async"></div>
           <div>
             <h3><a href="/product.html?id=${encodeURIComponent(i.id)}">${esc(i.name)}</a></h3>
             <div class="cart-item__price">${i.price == null ? 'السعر يتأكد قبل الشحن' : money(i.price)}</div>
